@@ -1,6 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import type { ReactNode } from "react";
-import { ArrowRight, Clock, Menu, X } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowRight,
+  Check,
+  ChevronRight,
+  Download,
+  FileText,
+  Languages,
+  Menu,
+  PencilLine,
+  ScanLine,
+  ShieldCheck,
+  X,
+} from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { LogoMark } from "./Logo";
 import ThemeToggle from "./ThemeToggle";
@@ -8,753 +20,551 @@ import type { AuthMode } from "./LoginPage";
 
 interface LandingPageProps {
   navigate: (to: string) => void;
-  /** Jump into /app with the LoginPage opened on the given tab. */
   onOpenAuth: (mode: AuthMode) => void;
 }
 
-/** Reveal-on-scroll: returns visible immediately when reduced motion is preferred. */
-function useReveal<T extends HTMLElement>() {
-  const ref = useRef<T | null>(null);
-  const [visible, setVisible] = useState(false);
+const examples = {
+  alignment: {
+    label: "Skill alignment",
+  },
+  draft: {
+    label: "Application draft",
+  },
+};
+type Preview = keyof typeof examples;
+
+function ApplicationPreview() {
+  const [preview, setPreview] = useState<Preview>("alignment");
+  return (
+    <div className="landing-preview" data-ui>
+      <div className="preview-toolbar">
+        <div
+          className="preview-tabs"
+          role="tablist"
+          aria-label="Explore an example"
+        >
+          {(Object.keys(examples) as Preview[]).map((key) => (
+            <button
+              key={key}
+              id={`preview-tab-${key}`}
+              type="button"
+              role="tab"
+              aria-selected={preview === key}
+              aria-controls="preview-panel"
+              tabIndex={preview === key ? 0 : -1}
+              onKeyDown={(event) => {
+                if (
+                  ["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)
+                ) {
+                  event.preventDefault();
+                  const next =
+                    event.key === "Home"
+                      ? "alignment"
+                      : event.key === "End"
+                        ? "draft"
+                        : preview === "alignment"
+                          ? "draft"
+                          : "alignment";
+                  setPreview(next);
+                  document.getElementById(`preview-tab-${next}`)?.focus();
+                }
+              }}
+              onClick={() => setPreview(key)}
+            >
+              {examples[key].label}
+            </button>
+          ))}
+        </div>
+        <span className="preview-example"><span className="status-dot" /> Interactive example</span>
+      </div>
+      <div
+        id="preview-panel"
+        role="tabpanel"
+        aria-labelledby={`preview-tab-${preview}`}
+        className="preview-content"
+        tabIndex={0}
+      >
+          <div className="alignment-example" aria-hidden={preview !== "alignment"}>
+            <div className="preview-role">
+              <div className="preview-file">
+                <FileText size={22} strokeWidth={1.4} />
+              </div>
+              <div>
+                <span className="preview-muted">Your next opportunity</span>
+                <strong>Full-stack developer</strong>
+              </div>
+              <span className="preview-language">EN / DE</span>
+            </div>
+            <div className="preview-skills">
+              <div>
+                <span className="preview-muted">Experience that connects</span>
+                <div className="skill-list">
+                  {["React", "Python", "REST APIs"].map((skill) => (
+                    <span key={skill}>
+                      <Check size={13} />
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div className="preview-gap">
+                <span className="preview-muted">Room to grow</span>
+                <span>
+                  Kubernetes <ChevronRight size={14} />
+                </span>
+              </div>
+            </div>
+            <div className="preview-evidence">
+              <span className="preview-evidence-icon"><Check size={14} /></span>
+              <p>“Built REST APIs with Python” <span>— your experience, connected to the role.</span></p>
+            </div>
+          </div>
+          <div className="draft-example" aria-hidden={preview !== "draft"}>
+            <span className="preview-muted">
+              Cover letter · English · Editable
+            </span>
+            <p>Dear hiring team,</p>
+            <p>
+              My experience building React interfaces and Python APIs connects
+              directly with your full-stack role. I'd welcome the opportunity to
+              bring that experience to your team.
+            </p>
+            <span className="draft-note">
+              Your experience leads. You have the final word.
+            </span>
+          </div>
+      </div>
+      <div className="preview-bottom">
+        <span>
+          <span className="status-dot" />
+          Illustrative example. Your final say.
+        </span>
+        <span>Made for your next move</span>
+      </div>
+    </div>
+  );
+}
+
+function DraftShowcase() {
+  const [language, setLanguage] = useState<"en" | "de">("en");
+  return (
+    <div className="draft-showcase" data-ui>
+      <div className="showcase-toolbar">
+        <span><PencilLine size={16} /> Your application draft</span>
+        <div className="showcase-language" role="group" aria-label="Example letter language">
+          <button type="button" aria-pressed={language === "en"} onClick={() => setLanguage("en")}>EN</button>
+          <button type="button" aria-pressed={language === "de"} onClick={() => setLanguage("de")}>DE</button>
+        </div>
+      </div>
+      <div className="showcase-workbench">
+      <div className="showcase-paper">
+        <span className="paper-meta">{language === "en" ? "An application with intention" : "Eine Bewerbung mit Haltung"}</span>
+        <strong>{language === "en" ? "Full-stack developer" : "Fullstack-Entwickler:in"}</strong>
+        <p>{language === "en" ? "Dear hiring team," : "Liebes Recruiting-Team,"}</p>
+        <p>{language === "en"
+          ? "Building thoughtful interfaces and reliable APIs is where I do my best work. Your full-stack role brings those two sides together."
+          : "Durchdachte Oberflächen und zuverlässige APIs zu entwickeln, ist meine Stärke. Ihre Fullstack-Position verbindet genau diese beiden Bereiche."}</p>
+        <p className="paper-highlight">{language === "en"
+          ? "My experience with React, Python and PostgreSQL gives me a practical foundation to contribute to your team."
+          : "Meine Erfahrung mit React, Python und PostgreSQL bietet mir eine solide Grundlage, um Ihr Team zu unterstützen."}</p>
+        <span className="paper-signature">{language === "en" ? "Best regards," : "Mit freundlichen Grüßen"}<br />Alex Morgan</span>
+      </div>
+      <aside className="showcase-inspector" aria-label="About this example draft">
+        <div className="inspector-intro">
+          <PencilLine size={24} strokeWidth={1.4} />
+          <h3>Built from experience.<br />Finished by you.</h3>
+          <p>The connection is already there. Bring your perspective to the final draft.</p>
+        </div>
+        <div className="inspector-evidence">
+          <span><Check size={15} /> Experience highlighted</span>
+          <p>React, Python and PostgreSQL connect your work to this full-stack role.</p>
+        </div>
+        <div className="inspector-control"><Languages size={18} /><div><strong>Two languages. Your voice.</strong><p>Explore this example in English or German.</p></div></div>
+        <div className="inspector-control"><Download size={18} /><div><strong>Ready to take with you.</strong><p>Export your finished application as PDF or Word in the workspace.</p></div></div>
+      </aside>
+      </div>
+      <div className="showcase-export"><span>Illustrative draft · You make the final edit</span><span><Download size={14} /> PDF / Word</span></div>
+    </div>
+  );
+}
+
+export default function LandingPage({
+  navigate,
+  onOpenAuth,
+}: LandingPageProps) {
+  const { session, continueAsGuest, signOut } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const menuPanel = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const enterApp = () => navigate("/app");
+  const handleGuest = () => {
+    continueAsGuest();
+    enterApp();
+  };
+  const start = () => (session ? enterApp() : onOpenAuth("signup"));
 
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setVisible(true);
-      return;
-    }
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.12 }
+      (entries) =>
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        }),
+      { threshold: 0.12 },
     );
-    observer.observe(el);
+    root.current
+      ?.querySelectorAll(".landing-reveal")
+      .forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, []);
 
-  return { ref, visible };
-}
-
-/** Live Aachen (Europe/Berlin) time as HH:MM — the "in London" clock, localised. */
-function useLocalTime() {
-  const format = () =>
-    new Intl.DateTimeFormat("en-GB", {
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-      timeZone: "Europe/Berlin",
-    }).format(new Date());
-
-  const [time, setTime] = useState(format);
   useEffect(() => {
-    const id = window.setInterval(() => setTime(format()), 15_000);
-    return () => window.clearInterval(id);
-  }, []);
-  return time;
-}
-
-const NAV_LINKS: { label: string; href: string }[] = [
-  { label: "Features", href: "#features" },
-  { label: "How it works", href: "#how" },
-  { label: "Contact", href: "mailto:kenvara.solivo@gmail.com" },
-];
-
-const FEATURES: { title: string; description: string; icon: ReactNode }[] = [
-  {
-    title: "Skill Alignment Matrix",
-    description: "Instantly see your top matching skills vs. the crucial gaps for any role.",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M3 6h18M3 12h10M3 18h10" />
-        <path d="m16 16.5 2.2 2.2L22.5 14" />
-      </svg>
-    ),
-  },
-  {
-    title: "Editable Drafts",
-    description: "A one-page Anschreiben or sub-200-word cold email — nothing ships without your edit.",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M12 20h9" />
-        <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
-      </svg>
-    ),
-  },
-  {
-    title: "English & German",
-    description: "Generate either language with one toggle — same analysis, native-quality output.",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" />
-        <path d="M3.5 9h17M3.5 15h17M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
-      </svg>
-    ),
-  },
-  {
-    title: "Analysis History",
-    description: "Every signed-in run is snapshotted — revisit, copy, reload, or delete anytime.",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-        <path d="M3 3v5h5M12 7v5l3 3" />
-      </svg>
-    ),
-  },
-  {
-    title: "Resume Vault & Saved Jobs",
-    description: "Save resumes once (last-used auto-loads) and bookmark jobs to re-analyze later.",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <rect x="3" y="4" width="18" height="16" rx="2" />
-        <path d="M3 9h18M9 14h6" />
-      </svg>
-    ),
-  },
-  {
-    title: "Insights",
-    description: "Your most-matched skills vs. recurring gaps as a personal learning roadmap, plus usage.",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M3 20h18" />
-        <path d="M6 20v-6M11 20V9M16 20v-9M21 20V5" />
-      </svg>
-    ),
-  },
-];
-
-const STEPS: { title: string; description: string }[] = [
-  {
-    title: "Paste resume + job",
-    description: "Drop in your resume and the job description — or load both from your vault.",
-  },
-  {
-    title: "Run the analysis",
-    description: "ALIGN extracts your skill-alignment matrix: top matches and the gaps that matter.",
-  },
-  {
-    title: "Refine the draft",
-    description: "Get an editable Anschreiben or cold email in EN or DE, ready for your final touch.",
-  },
-];
-
-const MATCHED_SKILLS = ["Python", "React", "REST APIs", "PostgreSQL", "CI/CD"];
-const GAP_SKILLS = ["Kubernetes", "Terraform"];
-
-/** Starburst mark used on the hero feature badge. */
-const STARBURST_PATH =
-  "m19.6 66.5 19.7-11 .3-1-.3-.5h-1l-3.3-.2-11.2-.3L14 53l-9.5-.5-2.4-.5L0 49l.2-1.5 2-1.3 2.9.2 6.3.5 9.5.6 6.9.4L38 49.1h1.6l.2-.7-.5-.4-.4-.4L29 41l-10.6-7-5.6-4.1-3-2-1.5-2-.6-4.2 2.7-3 3.7.3.9.2 3.7 2.9 8 6.1L37 36l1.5 1.2.6-.4.1-.3-.7-1.1L33 25l-6-10.4-2.7-4.3-.7-2.6c-.3-1-.4-2-.4-3l3-4.2L28 0l4.2.6L33.8 2l2.6 6 4.1 9.3L47 29.9l2 3.8 1 3.4.3 1h.7v-.5l.5-7.2 1-8.7 1-11.2.3-3.2 1.6-3.8 3-2L61 2.6l2 2.9-.3 1.8-1.1 7.7L59 27.1l-1.5 8.2h.9l1-1.1 4.1-5.4 6.9-8.6 3-3.5L77 13l2.3-1.8h4.3l3.1 4.7-1.4 4.9-4.4 5.6-3.7 4.7-5.3 7.1-3.2 5.7.3.4h.7l12-2.6 6.4-1.1 7.6-1.3 3.5 1.6.4 1.6-1.4 3.4-8.2 2-9.6 2-14.3 3.3-.2.1.2.3 6.4.6 2.8.2h6.8l12.6 1 3.3 2 1.9 2.7-.3 2-5.1 2.6-6.8-1.6-16-3.8-5.4-1.3h-.8v.4l4.6 4.5 8.3 7.5L89 80.1l.5 2.4-1.3 2-1.4-.2-9.2-7-3.6-3-8-6.8h-.5v.7l1.8 2.7 9.8 14.7.5 4.5-.7 1.4-2.6 1-2.7-.6-5.8-8-6-9-4.7-8.2-.5.4-2.9 30.2-1.3 1.5-3 1.2-2.5-2-1.4-3 1.4-6.2 1.6-8 1.3-6.4 1.2-7.9.7-2.6v-.2H49L43 72l-9 12.3-7.2 7.6-1.7.7-3-1.5.3-2.8L24 86l10-12.8 6-7.9 4-4.6-.1-.5h-.3L17.2 77.4l-4.7.6-2-2 .2-3 1-1 8-5.5Z";
-
-/** Full-bleed looping video backdrop, with a soft scrim for text legibility. */
-function HeroBackdrop() {
-  return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-      <video
-        className="absolute inset-0 h-full w-full object-cover"
-        autoPlay
-        loop
-        muted
-        playsInline
-        src="/assets/herobackground.mp4"
-      />
-      {/* Scrim — darkest at the top-left where the headline sits */}
-      <div className="absolute inset-0 bg-gradient-to-br from-surface/70 via-surface/20 to-transparent" />
-    </div>
-  );
-}
-
-/**
- * Pill CTA with the Axion text-roll hover: the label is duplicated inside a
- * clipped column that slides up 50% on hover while the arrow chip rotates.
- */
-function RollCta({
-  label,
-  onClick,
-  variant = "cobalt",
-  className = "",
-}: {
-  label: string;
-  onClick: () => void;
-  variant?: "cobalt" | "invert";
-  className?: string;
-}) {
-  const surface =
-    variant === "cobalt"
-      ? "bg-cobalt text-white hover:bg-cobalt-hover"
-      : "bg-obsidian text-surface hover:opacity-90";
-  const arrowInk = variant === "cobalt" ? "text-cobalt" : "text-obsidian";
-  const ease = "cubic-bezier(0.25,0.1,0.25,1)";
+    if (!menuOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    menuPanel.current?.querySelector<HTMLElement>("a, button")?.focus();
+    const keydown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        menuButton.current?.focus();
+      }
+      if (event.key === "Tab") {
+        const controls =
+          menuPanel.current?.querySelectorAll<HTMLElement>("a, button");
+        if (!controls?.length) return;
+        const first = controls[0],
+          last = controls[controls.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", keydown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", keydown);
+    };
+  }, [menuOpen]);
 
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`focus-ring group inline-flex items-center gap-3 rounded-full py-2 pl-5 pr-2 text-[13px] font-medium shadow-cta transition-colors duration-300 ${surface} ${className}`}
-    >
-      <span className="block h-[20px] overflow-hidden">
-        <span
-          className="flex flex-col transition-transform duration-500 group-hover:-translate-y-1/2"
-          style={{ transitionTimingFunction: ease }}
-        >
-          <span className="flex h-[20px] items-center">{label}</span>
-          <span className="flex h-[20px] items-center">{label}</span>
-        </span>
-      </span>
-      <span
-        className="flex h-7 w-7 items-center justify-center rounded-full bg-white transition-transform duration-500 group-hover:-rotate-45"
-        style={{ transitionTimingFunction: ease }}
-      >
-        <ArrowRight className={`h-3.5 w-3.5 ${arrowInk}`} strokeWidth={2.4} />
-      </span>
-    </button>
-  );
-}
+    <div className="align-landing" ref={root}>
+      <a className="landing-skip" href="#landing-content">
+        Skip to content
+      </a>
+      <section className="landing-hero" aria-labelledby="landing-title">
+        <div className="landing-atmosphere" aria-hidden="true">
+          <img className="landing-atmosphere-image" src="/assets/align-optical-blue.webp" alt="" width="1536" height="1024" fetchPriority="high" />
+          <div className="landing-hero-symbol"><LogoMark /></div>
+          <div className="landing-atmosphere-light" />
+          <div className="landing-atmosphere-wave" />
 
-/** Abstract JSX mockup of the ALIGN workspace — stands in for a screenshot. */
-function ProductVisual() {
-  return (
-    <div
-      className="card overflow-hidden rounded-2xl shadow-lift motion-safe:animate-float select-none"
-      aria-hidden="true"
-    >
-      {/* Faux app header */}
-      <div className="flex h-11 items-center justify-between border-b border-hairline bg-panel px-4">
-        <div className="flex items-center gap-2">
-          <LogoMark className="h-5 w-5" />
-          <span className="text-xs font-extrabold tracking-tight text-obsidian">ALIGN</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="rounded-md bg-cobalt-50 px-2 py-0.5 text-2xs font-semibold text-cobalt">Anschreiben</span>
-          <span className="rounded-md bg-surface-sunken px-2 py-0.5 text-2xs font-medium text-charcoal/50">EN</span>
-        </div>
-      </div>
-
-      {/* Faux 50/50 workspace */}
-      <div className="grid grid-cols-1 gap-3 bg-surface p-3 sm:grid-cols-2 sm:p-4">
-        {/* Left: inputs */}
-        <div className="flex flex-col gap-3">
-          <div className="card rounded-lg p-3.5">
-            <p className="label-caps mb-2.5">Your resume</p>
-            <div className="space-y-2">
-              <div className="h-2 w-11/12 rounded-full bg-surface-sunken" />
-              <div className="h-2 w-full rounded-full bg-surface-sunken" />
-              <div className="h-2 w-4/5 rounded-full bg-surface-sunken" />
-              <div className="h-2 w-2/3 rounded-full bg-surface-sunken" />
-            </div>
-          </div>
-          <div className="card rounded-lg p-3.5">
-            <p className="label-caps mb-2.5">Job description</p>
-            <div className="space-y-2">
-              <div className="h-2 w-full rounded-full bg-surface-sunken" />
-              <div className="h-2 w-3/4 rounded-full bg-surface-sunken" />
-              <div className="h-2 w-5/6 rounded-full bg-surface-sunken" />
-            </div>
-            <div className="mt-3.5 flex h-7 items-center justify-center rounded-md bg-cobalt text-2xs font-semibold text-white shadow-cta">
-              Analyze alignment
-            </div>
+          <div className="landing-atmosphere-particles">
+            {Array.from({ length: 16 }, (_, index) => (
+              <span key={index} style={{ left: `${7 + ((index * 23) % 87)}%`, top: `${9 + ((index * 17) % 73)}%`, animationDelay: `${index * -0.9}s` }} />
+            ))}
           </div>
         </div>
-
-        {/* Right: skill alignment + draft preview */}
-        <div className="flex flex-col gap-3">
-          <div className="card rounded-lg p-3.5">
-            <p className="label-caps mb-2.5">Skill alignment</p>
-            <div className="flex flex-wrap gap-1.5">
-              {MATCHED_SKILLS.map((skill) => (
-                <span
-                  key={skill}
-                  className="rounded-full border border-success-border bg-success-soft px-2 py-0.5 text-2xs font-medium text-success-strong"
-                >
-                  ✓ {skill}
-                </span>
-              ))}
-              {GAP_SKILLS.map((skill) => (
-                <span
-                  key={skill}
-                  className="rounded-full border border-warning-border bg-warning-soft px-2 py-0.5 text-2xs font-medium text-warning-strong"
-                >
-                  {skill}
-                </span>
-              ))}
-            </div>
-          </div>
-          <div className="card flex-1 rounded-lg p-3.5">
-            <div className="mb-2.5 flex items-center justify-between">
-              <p className="label-caps">Draft — editable</p>
-              <span className="h-3.5 w-0.5 animate-pulse rounded-full bg-cobalt" />
-            </div>
-            <div className="space-y-2">
-              <div className="h-2 w-1/3 rounded-full bg-cobalt-100" />
-              <div className="h-2 w-full rounded-full bg-surface-sunken" />
-              <div className="h-2 w-11/12 rounded-full bg-surface-sunken" />
-              <div className="h-2 w-full rounded-full bg-surface-sunken" />
-              <div className="h-2 w-3/5 rounded-full bg-surface-sunken" />
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function ImpressumDetails() {
-  return (
-    <details className="text-left">
-      <summary className="focus-ring cursor-pointer list-none rounded-md text-xs font-medium text-charcoal/40 transition-colors duration-150 hover:text-cobalt">
-        Impressum
-      </summary>
-      <div className="mt-4 rounded-2xl border border-hairline bg-panel/70 p-5 text-xs leading-relaxed text-charcoal/60 shadow-xs backdrop-blur-sm">
-        <h2 className="text-sm font-semibold text-obsidian">Impressum</h2>
-        <p className="mt-3 font-medium text-charcoal/70">
-          Information according to § 5 TMG / § 18 MStV:
-        </p>
-        <p className="mt-2">
-          Kenvara Solivo Lwie
-          <br />
-          52064 Aachen
-        </p>
-        <p className="mt-3 font-medium text-charcoal/70">Contact:</p>
-        <p className="mt-2">
-          Email:{" "}
-          <a href="mailto:kenvara.solivo@gmail.com" className="focus-ring rounded-sm text-cobalt hover:underline">
-            kenvara.solivo@gmail.com
+        <header className="landing-header landing-frame">
+          <a className="landing-brand" href="/" aria-label="ALIGN home">
+            <LogoMark />
+            <span>ALIGN</span>
           </a>
-        </p>
-        <p className="mt-4 text-charcoal/45">
-          Note: This website is a private, non-commercial portfolio created solely for the
-          purpose of showcasing my projects to prospective employers and recruiters.
-        </p>
-      </div>
-    </details>
-  );
-}
-
-export default function LandingPage({ navigate, onOpenAuth }: LandingPageProps) {
-  const { session, continueAsGuest, signOut } = useAuth();
-  const isSignedIn = Boolean(session);
-
-  const time = useLocalTime();
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  const features = useReveal<HTMLDivElement>();
-  const steps = useReveal<HTMLDivElement>();
-  const ctaBand = useReveal<HTMLDivElement>();
-
-  const enterApp = () => navigate("/app");
-  const ctaLabel = isSignedIn ? "Open ALIGN" : "Try ALIGN";
-
-  const handleGuest = () => {
-    continueAsGuest();
-    navigate("/app");
-  };
-
-  const scrollToId = (href: string) => {
-    if (!href.startsWith("#")) {
-      window.location.href = href;
-      return;
-    }
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    document.getElementById(href.slice(1))?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
-  };
-
-  return (
-    <div className="min-h-screen bg-surface">
-      {/* ── Hero (full viewport) ───────────────────────────────────── */}
-      <section className="relative flex min-h-screen flex-col overflow-hidden bg-surface [min-height:100svh]">
-        <HeroBackdrop />
-
-        {/* Pill navbar */}
-        <div className="relative z-20 mx-auto w-full max-w-[1440px] p-2 sm:p-3">
-          <nav className="flex items-center justify-between rounded-full border border-hairline bg-panel/80 p-[5px] shadow-card backdrop-blur-md">
-            {/* Left: brand + links */}
-            <div className="flex items-center gap-3 sm:gap-5">
-              <a
-                href="/"
-                onClick={(event) => {
-                  event.preventDefault();
-                  window.scrollTo({ top: 0 });
-                }}
-                className="focus-ring flex items-center gap-2 rounded-full pl-1.5 pr-1 select-none"
-                aria-label="ALIGN home"
-              >
-                <LogoMark className="h-8 w-8 sm:h-9 sm:w-9" />
-                <span className="text-base font-extrabold tracking-tight text-obsidian">ALIGN</span>
-              </a>
-              <div className="hidden items-center gap-6 md:flex">
-                {NAV_LINKS.map(({ label, href }) => (
-                  <a
-                    key={label}
-                    href={href}
-                    onClick={(event) => {
-                      if (href.startsWith("#")) {
-                        event.preventDefault();
-                        scrollToId(href);
-                      }
-                    }}
-                    className="focus-ring rounded text-sm text-charcoal/80 transition-colors duration-300 hover:text-obsidian"
-                  >
-                    {label}
-                  </a>
-                ))}
-              </div>
-            </div>
-
-            {/* Right: status + clock + account */}
-            <div className="hidden items-center gap-2 md:flex">
-              <span className="hidden text-[13px] text-charcoal/55 lg:inline">
-                Tailoring applications for 2026
-              </span>
-              <span className="hidden items-center gap-1.5 text-[13px] text-charcoal/60 lg:flex">
-                <Clock className="h-3.5 w-3.5" strokeWidth={2} />
-                {time} in Aachen
-              </span>
-              <ThemeToggle className="h-9 w-9 rounded-full" />
-              {isSignedIn ? (
-                <button
-                  type="button"
-                  onClick={() => void signOut()}
-                  className="focus-ring rounded-full px-3 py-2 text-[13px] font-medium text-charcoal/75 transition-colors duration-200 hover:text-obsidian"
-                >
-                  Log out
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => onOpenAuth("signin")}
-                  className="focus-ring rounded-full px-3 py-2 text-[13px] font-medium text-charcoal/75 transition-colors duration-200 hover:text-obsidian"
-                >
-                  Log in
-                </button>
-              )}
-              <RollCta label={ctaLabel} onClick={enterApp} />
-            </div>
-
-            {/* Mobile toggle */}
-            <div className="flex items-center gap-1.5 md:hidden">
-              <ThemeToggle className="h-9 w-9 rounded-full" />
-              <button
-                type="button"
-                onClick={() => setMenuOpen(true)}
-                className="focus-ring inline-flex items-center gap-1.5 rounded-full bg-obsidian px-3.5 py-2 text-[13px] font-medium text-surface"
-                aria-label="Open menu"
-              >
-                <Menu className="h-4 w-4" strokeWidth={2} />
-                Menu
-              </button>
-            </div>
+          <nav className="landing-nav" aria-label="Main navigation">
+            <a href="#features">Features</a>
+            <a href="#how">How it works</a>
+            <a href="mailto:kenvara.solivo@gmail.com">Contact</a>
           </nav>
-        </div>
-
-        {/* Hero content — pinned to the top-left of the viewport */}
-        <div className="relative z-20 flex flex-1 flex-col">
-          <div className="mx-auto w-full max-w-[1440px] px-5 pt-12 sm:px-8 sm:pt-16 lg:px-12 lg:pt-20">
-            <p className="mb-5 text-[13px] tracking-wide text-charcoal/70 sm:mb-8 sm:text-sm">
-              ALIGN · Professional alignment engine
-            </p>
-            <h1
-              className="font-semibold leading-[1.06] tracking-[-0.03em] text-obsidian"
-              style={{ fontSize: "clamp(1.6rem, 5vw, 3.4rem)" }}
-            >
-              See where you match any job,
-              <br className="hidden sm:block" />
-              <span className="sm:hidden"> </span>
-              which skills you’re missing,
-              <br className="hidden sm:block" />
-              <span className="sm:hidden"> </span>
-              and how to{" "}
-              <span className="bg-gradient-to-r from-cobalt to-cobalt-hover bg-clip-text text-transparent">
-                close the gap.
-              </span>
-            </h1>
-            <p className="mt-6 max-w-xl text-sm leading-relaxed text-charcoal/65 sm:text-base">
-              A clear skill-alignment matrix, honest feedback on what’s missing, and an editable
-              cover letter or cold email in EN or DE when you’re ready — nothing ships without your
-              edit.
-            </p>
-
-            <div className="mt-8 flex flex-col items-start gap-4 sm:mt-10 sm:flex-row sm:items-center sm:gap-5">
-              <RollCta label={ctaLabel} onClick={enterApp} className="text-sm" />
-
-              {isSignedIn ? (
-                <button
-                  type="button"
-                  onClick={() => scrollToId("#features")}
-                  className="focus-ring rounded-full border border-hairline bg-panel/70 px-5 py-2.5 text-[13px] font-medium text-charcoal/80 shadow-xs backdrop-blur-sm transition-colors duration-200 hover:text-obsidian sm:text-sm"
-                >
-                  See features
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => onOpenAuth("signup")}
-                  className="focus-ring rounded-full border border-hairline bg-panel/70 px-5 py-2.5 text-[13px] font-medium text-charcoal/80 shadow-xs backdrop-blur-sm transition-colors duration-200 hover:text-obsidian sm:text-sm"
-                >
-                  Register
-                </button>
-              )}
-
-              {/* Feature badge — repurposed Axion "certified partner" pill */}
-              <div className="flex items-center gap-2 rounded-[6px] bg-panel/85 px-3 py-2 shadow-[0_2px_8px_rgba(0,0,0,0.08)] backdrop-blur-sm">
-                <svg viewBox="0 0 100 100" className="h-5 w-5 fill-current text-cobalt sm:h-6 sm:w-6" aria-hidden="true">
-                  <path d={STARBURST_PATH} />
-                </svg>
-                <span className="text-[13px] font-medium text-obsidian sm:text-sm">English &amp; German</span>
-                <span className="rounded bg-obsidian px-1.5 py-0.5 text-[10px] font-semibold text-surface sm:px-2 sm:text-[11px]">
-                  EN·DE
-                </span>
-              </div>
-            </div>
-
-            {!isSignedIn && (
-              <button
-                type="button"
-                onClick={handleGuest}
-                className="focus-ring mt-6 rounded-md px-1 text-[13px] font-medium text-charcoal/55 transition-colors duration-150 hover:text-cobalt"
-              >
-                Continue as guest — no saved history →
+          <div className="landing-account">
+            <ThemeToggle className="landing-theme" />
+            {session ? (
+              <button type="button" onClick={() => void signOut()}>
+                Log out
+              </button>
+            ) : (
+              <button type="button" onClick={() => onOpenAuth("signin")}>
+                Log in
               </button>
             )}
+            <button className="landing-nav-cta" type="button" onClick={start}>
+              {session ? "Open workspace" : "Get started"}
+              <ArrowRight size={15} />
+            </button>
           </div>
+          <button
+            ref={menuButton}
+            className="landing-menu-button"
+            type="button"
+            aria-label="Open menu"
+            aria-expanded={menuOpen}
+            aria-controls="landing-menu"
+            onClick={() => setMenuOpen(true)}
+          >
+            <Menu size={23} />
+          </button>
+        </header>
+        <main
+          id="landing-content"
+          className="landing-hero-content landing-frame"
+        >
+          <h1 id="landing-title">
+            Your next move.
+            <br />
+            <em>Perfectly aligned.</em>
+          </h1>
+          <p className="landing-hero-copy">
+            Match your resume to the role.
+            <br className="desktop-break" /> Create a stronger application, in your voice.
+          </p>
+          <div className="landing-hero-actions">
+            <button
+              type="button"
+              className="landing-button landing-button-light"
+              onClick={session ? enterApp : handleGuest}
+            >
+              {session ? "Open ALIGN" : "Find your alignment"}
+              <ArrowRight size={18} />
+            </button>
+            <a className="landing-text-link" href="#how">
+              See how it works <ArrowDown size={15} />
+            </a>
+          </div>
+          <p className="landing-assurance">
+            {session
+              ? "Your next opportunity starts here."
+              : "Try as a guest. No account needed."}
+          </p>
+          <div className="landing-product-stage">
+            <span className="landing-stage-note landing-stage-note-left" aria-hidden="true"><FileText size={16} /> Your experience</span>
+            <ApplicationPreview />
+            <span className="landing-stage-note landing-stage-note-right" aria-hidden="true">Your next chapter <ArrowRight size={16} /></span>
+          </div>
+        </main>
+        <div className="landing-hero-foot landing-frame">
+          <span><ShieldCheck size={15} /> You always have the final say</span>
+          <a href="#features">
+            Discover ALIGN <ArrowDown size={14} />
+          </a>
+          <span><Languages size={15} /> English &amp; German</span>
         </div>
       </section>
 
-      {/* Mobile menu overlay */}
       {menuOpen && (
-        <div className="fixed inset-0 z-50 md:hidden">
-          <button
-            type="button"
-            aria-label="Close menu"
-            onClick={() => setMenuOpen(false)}
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-          />
+        <div
+          className="landing-menu-overlay"
+          onClick={() => {
+            setMenuOpen(false);
+            menuButton.current?.focus();
+          }}
+        >
           <div
-            className="absolute inset-x-3 bottom-3 rounded-2xl border border-hairline bg-panel p-5 shadow-lift"
-            style={{ animation: "fade-in-up 350ms cubic-bezier(0.16,1,0.3,1) both" }}
+            ref={menuPanel}
+            id="landing-menu"
+            className="landing-menu-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation"
+            onClick={(event) => event.stopPropagation()}
           >
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5 text-[13px] text-charcoal/60">
-                <Clock className="h-3.5 w-3.5" strokeWidth={2} />
-                {time} in Aachen
-              </span>
+            <button
+              type="button"
+              className="landing-menu-close"
+              aria-label="Close menu"
+              onClick={() => {
+                setMenuOpen(false);
+                menuButton.current?.focus();
+              }}
+            >
+              <X />
+            </button>
+            <nav aria-label="Mobile navigation">
+              <a href="#features" onClick={() => setMenuOpen(false)}>
+                Features
+              </a>
+              <a href="#how" onClick={() => setMenuOpen(false)}>
+                How it works
+              </a>
+              <a href="mailto:kenvara.solivo@gmail.com">Contact</a>
+            </nav>
+            <ThemeToggle />
+            {session ? (
               <button
                 type="button"
-                onClick={() => setMenuOpen(false)}
-                className="focus-ring inline-flex h-9 w-9 items-center justify-center rounded-full bg-obsidian text-surface"
-                aria-label="Close menu"
-              >
-                <X className="h-4 w-4" strokeWidth={2} />
-              </button>
-            </div>
-
-            <nav className="mt-6 flex flex-col gap-4">
-              {NAV_LINKS.map(({ label, href }) => (
-                <a
-                  key={label}
-                  href={href}
-                  onClick={(event) => {
-                    if (href.startsWith("#")) {
-                      event.preventDefault();
-                      scrollToId(href);
-                    }
-                    setMenuOpen(false);
-                  }}
-                  className="text-2xl font-medium text-obsidian"
-                >
-                  {label}
-                </a>
-              ))}
-            </nav>
-
-            <div className="mt-7 flex flex-col gap-2.5">
-              <RollCta
-                label={ctaLabel}
                 onClick={() => {
                   setMenuOpen(false);
-                  enterApp();
+                  void signOut();
                 }}
-                className="w-full justify-between"
-              />
-              {isSignedIn ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    void signOut();
-                  }}
-                  className="focus-ring rounded-full border border-hairline px-4 py-2.5 text-sm font-medium text-charcoal/80"
-                >
-                  Log out
-                </button>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      onOpenAuth("signup");
-                    }}
-                    className="focus-ring rounded-full border border-hairline px-4 py-2.5 text-sm font-medium text-charcoal/80"
-                  >
-                    Register
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      onOpenAuth("signin");
-                    }}
-                    className="focus-ring rounded-full px-4 py-2 text-sm font-medium text-charcoal/60"
-                  >
-                    Log in
-                  </button>
-                </>
-              )}
-            </div>
+              >
+                Log out
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onOpenAuth("signin");
+                }}
+              >
+                Log in
+              </button>
+            )}
+            <button
+              type="button"
+              className="landing-button landing-button-light"
+              onClick={() => {
+                setMenuOpen(false);
+                start();
+              }}
+            >
+              {session ? "Open ALIGN" : "Create an account"}
+              <ArrowRight size={18} />
+            </button>
           </div>
         </div>
       )}
 
-      {/* ── Product showcase ───────────────────────────────────────── */}
-      <section className="relative px-4 pb-10 pt-24 sm:px-6 sm:pb-14 sm:pt-32">
-        <div className="mx-auto max-w-4xl">
-          <p className="label-caps mb-7 text-center">A peek inside the workspace</p>
-          <div className="relative">
-            {/* Soft cobalt halo echoing the hero's accent */}
-            <div
-              aria-hidden="true"
-              className="absolute -inset-x-8 -top-8 bottom-8 -z-10 rounded-[2.5rem] bg-cobalt/10 blur-3xl"
-            />
-            <ProductVisual />
-          </div>
+      <div className="landing-capabilities landing-frame" aria-label="Inside ALIGN">
+        <p>Built around your experience.</p>
+        <span><ScanLine size={19} /> Evidence, not guesswork</span>
+        <span><Languages size={19} /> English &amp; German</span>
+        <span><ShieldCheck size={19} /> Always in your hands</span>
+      </div>
+
+      <section id="features" className="landing-features landing-frame">
+        <div className="landing-section-intro">
+          <h2 className="landing-reveal">Find the fit.<br />See the possibility.</h2>
+          <p className="landing-reveal">Your experience is more than a list of keywords. ALIGN connects what you've done with what a role needs, and shows you the evidence.</p>
         </div>
-      </section>
-
-      {/* ── Features ───────────────────────────────────────────────── */}
-      <section id="features" className="scroll-mt-24 px-4 py-20 sm:px-6 sm:py-24">
-        <div ref={features.ref} className="mx-auto max-w-6xl">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="label-caps">Everything you need</p>
-            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-obsidian sm:text-4xl">
-              From job posting to polished draft
-            </h2>
-            <p className="mt-4 text-base leading-relaxed text-charcoal/60">
-              One workspace that analyzes, remembers, and improves with every application you run.
-            </p>
-          </div>
-
-          <div className="mt-14 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map(({ title, description, icon }, index) => (
-              <div
-                key={title}
-                className={`card p-6 transition-all duration-500 ease-out-quart ${
-                  features.visible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
-                }`}
-                style={{ transitionDelay: features.visible ? `${index * 70}ms` : undefined }}
-              >
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-cobalt-50 text-cobalt [&>svg]:h-5 [&>svg]:w-5">
-                  {icon}
-                </span>
-                <h3 className="mt-4 text-base font-semibold text-obsidian">{title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-charcoal/60">{description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── How it works ───────────────────────────────────────────── */}
-      <section id="how" className="scroll-mt-24 border-y border-hairline bg-panel px-4 py-16 sm:px-6 sm:py-20">
-        <div ref={steps.ref} className="mx-auto max-w-5xl">
-          <div className="text-center">
-            <p className="label-caps">How it works</p>
-            <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-obsidian sm:text-3xl">
-              Three steps to a stronger application
-            </h2>
-          </div>
-
-          <ol className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-3 sm:gap-6">
-            {STEPS.map(({ title, description }, index) => (
-              <li
-                key={title}
-                className={`relative transition-all duration-500 ease-out-quart ${
-                  steps.visible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
-                }`}
-                style={{ transitionDelay: steps.visible ? `${index * 100}ms` : undefined }}
-              >
-                {/* Connector line between steps on desktop */}
-                {index < STEPS.length - 1 && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute left-[calc(50%+28px)] top-5 hidden h-px w-[calc(100%-56px)] bg-hairline sm:block"
-                  />
-                )}
-                <div className="flex flex-col items-center text-center">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full border border-cobalt-100 bg-cobalt-50 text-sm font-bold text-cobalt">
-                    {index + 1}
-                  </span>
-                  <h3 className="mt-4 text-base font-semibold text-obsidian">{title}</h3>
-                  <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-charcoal/60">{description}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* ── Final CTA ──────────────────────────────────────────────── */}
-      <section className="px-4 py-20 sm:px-6 sm:py-24">
-        <div
-          ref={ctaBand.ref}
-          className={`relative mx-auto max-w-4xl overflow-hidden rounded-3xl border border-cobalt-100 bg-gradient-to-b from-cobalt-50 to-panel px-6 py-14 text-center shadow-card transition-all duration-500 ease-out-quart sm:px-12 ${
-            ctaBand.visible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
-          }`}
-        >
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-[radial-gradient(ellipse_60%_60%_at_50%_-20%,rgb(0_82_255_/_0.10),transparent)]"
-          />
-          <div className="relative flex flex-col items-center">
-            <h2 className="text-2xl font-extrabold tracking-tight text-obsidian sm:text-3xl">
-              Your next application, perfectly aligned.
-            </h2>
-            <p className="mx-auto mt-3 max-w-md text-base text-charcoal/60">
-              Run your first analysis in under a minute — no setup required.
-            </p>
-            <div className="mt-8">
-              <RollCta label={ctaLabel} onClick={enterApp} className="text-sm" />
+        <div className="landing-feature-body">
+          <div className="landing-evidence landing-reveal" data-ui>
+            <div className="evidence-heading"><span><ScanLine size={17} /> Skill alignment</span><span>Illustrative example</span></div>
+            <div className="evidence-resume">
+              <div className="evidence-document-heading"><FileText size={18} /><span>From your resume</span><span>Experience</span></div>
+              <p>&ldquo;Built and maintained <mark>REST APIs with Python</mark> and PostgreSQL, working closely with frontend developers.&rdquo;</p>
             </div>
-            {!isSignedIn && (
-              <button
-                type="button"
-                onClick={handleGuest}
-                className="focus-ring mt-5 rounded-md px-1 text-sm font-medium text-charcoal/55 transition-colors duration-150 hover:text-cobalt"
-              >
-                Continue as guest — no saved history →
-              </button>
-            )}
+            <div className="evidence-connector"><span /><ArrowDown size={20} /><span /></div>
+            <div className="evidence-match">
+              <div><Check size={18} /><strong>Backend engineering</strong><span>Connected</span></div>
+              <p>Your API development experience supports this role's need for backend engineering.</p>
+              <span>Grounded in the experience you actually have.</span>
+            </div>
+            <div className="evidence-gap"><span>Room to grow</span><strong>Kubernetes</strong><span>Explore with Skill Coach <ChevronRight size={14} /></span></div>
+          </div>
+          <div className="feature-editorial landing-reveal">
+            <span className="editorial-symbol" aria-hidden="true"><LogoMark /></span>
+            <h3>See what<br />you bring.</h3>
+            <p>See the strengths worth highlighting, the gaps worth understanding, and the next step worth taking.</p>
+            <p>Every match comes with resume evidence. Every gap is a chance to build, with learning guidance from Skill Coach.</p>
+            <a className="landing-text-link" href="#how">A thoughtful way to apply <ArrowRight size={16} /></a>
           </div>
         </div>
       </section>
 
-      {/* ── Footer ─────────────────────────────────────────────────── */}
-      <footer className="border-t border-hairline bg-panel px-4 py-12 sm:px-6">
-        <div className="mx-auto flex max-w-6xl flex-col items-center gap-6 text-center">
-          <div className="flex items-center gap-2.5 select-none">
-            <LogoMark className="h-6 w-6" />
-            <span className="text-base font-extrabold tracking-tight text-obsidian">ALIGN</span>
-          </div>
-          <p className="max-w-sm text-sm text-charcoal/50">
-            The AI-driven professional alignment engine — match your resume to any job and draft
-            the application in EN or DE.
+      <section className="landing-writing landing-frame" aria-labelledby="writing-title">
+        <div className="writing-copy landing-section-intro">
+          <h2 id="writing-title" className="landing-reveal">Your story.<br />Your voice.</h2>
+          <p className="landing-reveal">A strong application should sound like you. Start with a cover letter or outreach email that connects your experience to the opportunity.</p>
+        </div>
+        <div className="writing-visual landing-reveal"><DraftShowcase /></div>
+      </section>
+
+      <section className="landing-collection landing-frame" aria-labelledby="collection-title">
+        <div className="collection-copy landing-reveal">
+          <h2 id="collection-title">Keep the bigger picture.</h2>
+          <p>With an account, your resumes, saved roles and previous applications stay together. Return with context, rather than starting from scratch.</p>
+          <button type="button" className="landing-text-link" onClick={start}>{session ? "Open your workspace" : "Create your workspace"}<ArrowRight size={16} /></button>
+        </div>
+        <div className="collection-preview landing-reveal" data-ui>
+          <div className="collection-heading"><span><LogoMark /> Your application space</span><span>Example collection</span></div>
+          <div className="collection-row"><span className="collection-file"><FileText size={18} /></span><span><strong>Full-stack developer</strong><small>Cover letter · English</small></span><span className="collection-status">Draft</span></div>
+          <div className="collection-row"><span className="collection-file"><FileText size={18} /></span><span><strong>Backend engineer</strong><small>Cover letter · German</small></span><span className="collection-status">Saved role</span></div>
+          <div className="collection-foot"><ShieldCheck size={14} /> Your history. Ready when you are.</div>
+        </div>
+      </section>
+
+      <section id="how" className="landing-how landing-frame">
+        <div className="landing-section-intro">
+          <h2 className="landing-reveal">A little input.<br />A clearer direction.</h2>
+          <p className="landing-reveal">From the opportunity that caught your eye to an application you're ready to make your own.</p>
+        </div>
+        <div className="landing-steps">
+          <article className="landing-reveal"><FileText size={25} strokeWidth={1.2} /><h3>Bring your experience</h3><p>Paste your resume and the job description. Or pick up where you left off with a saved resume and role.</p><span className="landing-step-detail">Your resume + the opportunity</span></article>
+          <article className="landing-reveal"><ScanLine size={25} strokeWidth={1.2} /><h3>Understand the connection</h3><p>Explore matching skills, the evidence behind them, and gaps you can work on with Skill Coach.</p><span className="landing-step-detail">Your strengths + a way forward</span></article>
+          <article className="landing-reveal"><PencilLine size={25} strokeWidth={1.2} /><h3>Make the words yours</h3><p>Review and edit your application in English or German, then export it when it feels right.</p><span className="landing-step-detail">Your application + your final say</span></article>
+        </div>
+      </section>
+
+      <section className="landing-close">
+        <div className="landing-frame landing-reveal">
+          <h2>Good things start<br />with a clear next move.</h2>
+          <p>Your experience has a story. Find where it fits.</p>
+          <button
+            type="button"
+            className="landing-button landing-button-light"
+            onClick={session ? enterApp : handleGuest}
+          >
+            {session ? "Open ALIGN" : "Find your alignment"}
+            <ArrowRight size={18} />
+          </button>
+          {!session && (
+            <button
+              className="landing-register-link"
+              type="button"
+              onClick={() => onOpenAuth("signup")}
+            >
+              Create an account to save your progress <ArrowRight size={14} />
+            </button>
+          )}
+        </div>
+      </section>
+
+      <footer className="landing-footer landing-frame">
+        <div className="landing-footer-top">
+          <a className="landing-brand" href="/" aria-label="ALIGN home">
+            <LogoMark />
+            <span>ALIGN</span>
+          </a>
+          <p>
+            Professional alignment.
+            <br />A little more clarity for what's next.
           </p>
-          <ImpressumDetails />
-          <p className="text-xs text-charcoal/35">
-            © {new Date().getFullYear()} ALIGN — a private, non-commercial portfolio project.
-          </p>
+          <a href="mailto:kenvara.solivo@gmail.com">
+            Let's connect <ArrowRight size={16} />
+          </a>
+        </div>
+        <div className="landing-footer-bottom">
+          <span>
+            © {new Date().getFullYear()} ALIGN · Private portfolio project
+          </span>
+          <details>
+            <summary>Impressum</summary>
+            <div className="landing-legal">
+              <h2>Impressum</h2>
+              <p>Information according to § 5 TMG / § 18 MStV:</p>
+              <p>
+                Kenvara Solivo Lwie
+                <br />
+                52064 Aachen
+              </p>
+              <p>
+                Contact:{" "}
+                <a href="mailto:kenvara.solivo@gmail.com">
+                  kenvara.solivo@gmail.com
+                </a>
+              </p>
+              <p>
+                This website is a private, non-commercial portfolio created
+                solely to showcase projects to prospective employers and
+                recruiters.
+              </p>
+            </div>
+          </details>
         </div>
       </footer>
     </div>
