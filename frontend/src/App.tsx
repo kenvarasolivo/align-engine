@@ -417,7 +417,7 @@ function AppShell({ navigate, initialAuthMode }: AppShellProps) {
 
   if (initializing) {
     return (
-      <div className="h-screen flex flex-col items-center justify-center gap-3 bg-surface">
+      <div className="app-loading">
         <LogoMark className="h-12 w-12 animate-pulse" />
         <p className="text-sm font-extrabold tracking-[0.2em] text-obsidian select-none">ALIGN</p>
       </div>
@@ -432,7 +432,8 @@ function AppShell({ navigate, initialAuthMode }: AppShellProps) {
   const effectiveView: View = isSignedIn ? view : "workspace";
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-surface">
+    <div className="app-experience">
+      <div className="app-layout">
       <Header
         view={effectiveView}
         onViewChange={async next => { if (next === view || await flushDraft()) setView(next); }}
@@ -454,7 +455,7 @@ function AppShell({ navigate, initialAuthMode }: AppShellProps) {
       {recoveryAvailable && !result && <p role="status" className="bg-cobalt-50 px-4 py-2 text-sm text-charcoal">{language === "de" ? "Ungespeicherte Änderungen sind auf diesem Gerät verfügbar. Öffnen Sie den zugehörigen Entwurf im Verlauf, um sie wiederherzustellen." : "Unsent edits are available on this device. Open their draft in History to recover them."}</p>}
 
       {effectiveView === "workspace" ? (
-        <main className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-2 gap-3 lg:gap-4 p-3 lg:p-4 overflow-y-auto lg:overflow-hidden">
+        <main className="workspace-grid flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-2 gap-3 lg:gap-4 p-3 lg:p-4 overflow-y-auto lg:overflow-hidden">
           <InputPanel
             provider={provider}
             onProviderChange={value => { setProvider(value); setError(null); }}
@@ -526,6 +527,7 @@ function AppShell({ navigate, initialAuthMode }: AppShellProps) {
           {effectiveView === "insights" && <InsightsPage language={language} />}
         </main>
       )}
+      </div>
     </div>
   );
 }

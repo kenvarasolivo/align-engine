@@ -1,5 +1,4 @@
 import { LogoMark } from "./Logo";
-import ThemeToggle from "./ThemeToggle";
 import type { AIProvider, Language, UsageInfo, View } from "../types";
 
 interface HeaderProps {
@@ -48,7 +47,7 @@ export default function Header({
   const quotaRatio = usage ? usage.used_today / Math.max(usage.daily_limit, 1) : 0;
 
   return (
-    <header className="min-h-16 shrink-0 flex flex-wrap items-center justify-between gap-3 py-3 px-4 lg:px-6 bg-panel border-b border-hairline">
+    <header className="app-header min-h-16 shrink-0 flex flex-wrap items-center justify-between gap-3 py-3 px-4 lg:px-6 bg-panel border-b border-hairline">
       <div className="flex items-center gap-3 lg:gap-6 min-w-0">
         {/* Brand — returns to the landing page */}
         <button
@@ -58,8 +57,10 @@ export default function Header({
           className="focus-ring flex items-center gap-2.5 rounded-lg select-none shrink-0"
         >
           <LogoMark className="h-7 w-7" />
-          <h1 className="text-lg font-extrabold tracking-tight text-obsidian">ALIGN</h1>
+          <h1 className="text-lg font-semibold tracking-tight text-obsidian">ALIGN</h1>
         </button>
+
+        {!isSignedIn && <span className="app-header-context">{language === "de" ? "Bewerbungs-Workspace" : "Application workspace"}</span>}
 
         {/* Saved-data sections only exist for signed-in users */}
         {isSignedIn && (
@@ -103,9 +104,6 @@ export default function Header({
             </span>
           </span>
         )}
-
-        {/* Dark / light theme toggle */}
-        <ThemeToggle />
 
         {/* Auth status */}
         {isSignedIn ? (

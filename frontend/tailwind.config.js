@@ -5,7 +5,7 @@ export default {
     extend: {
       colors: {
         // ALIGN design system — driven by CSS variables (see index.css) so the
-        // whole palette can be themed in one place. Dark navy is the default.
+        // fixed light workspace palette is defined in one place.
         // `<alpha-value>` keeps every `/opacity` utility (text-charcoal/45 …) working.
         obsidian: "rgb(var(--obsidian) / <alpha-value>)", // headings
         charcoal: "rgb(var(--charcoal) / <alpha-value>)", // body copy

@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { LogoMark } from "./Logo";
-import ThemeToggle from "./ThemeToggle";
 import type { AuthMode } from "./LoginPage";
 
 interface LandingPageProps {
@@ -37,109 +36,37 @@ function ApplicationPreview() {
   const [preview, setPreview] = useState<Preview>("alignment");
   return (
     <div className="landing-preview" data-ui>
-      <div className="preview-toolbar">
-        <div
-          className="preview-tabs"
-          role="tablist"
-          aria-label="Explore an example"
-        >
-          {(Object.keys(examples) as Preview[]).map((key) => (
-            <button
-              key={key}
-              id={`preview-tab-${key}`}
-              type="button"
-              role="tab"
-              aria-selected={preview === key}
-              aria-controls="preview-panel"
-              tabIndex={preview === key ? 0 : -1}
-              onKeyDown={(event) => {
-                if (
-                  ["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)
-                ) {
-                  event.preventDefault();
-                  const next =
-                    event.key === "Home"
-                      ? "alignment"
-                      : event.key === "End"
-                        ? "draft"
-                        : preview === "alignment"
-                          ? "draft"
-                          : "alignment";
-                  setPreview(next);
-                  document.getElementById(`preview-tab-${next}`)?.focus();
-                }
-              }}
-              onClick={() => setPreview(key)}
-            >
-              {examples[key].label}
-            </button>
-          ))}
+      <aside className="workspace-sidebar">
+        <span className="workspace-brand"><LogoMark /> ALIGN</span>
+        <span className="workspace-label">Your workspace</span>
+        <span className="workspace-nav active"><ScanLine size={16} /> Alignment</span>
+        <span className="workspace-nav"><FileText size={16} /> My resumes</span>
+        <span className="workspace-nav"><PencilLine size={16} /> Applications</span>
+        <div className="workspace-tip"><ShieldCheck size={19} /><strong>Your experience comes first.</strong><p>Every connection starts with what you've actually done.</p></div>
+        <span className="workspace-profile"><span>AM</span><span>Alex Morgan<small>Personal workspace</small></span></span>
+      </aside>
+      <div className="workspace-main">
+        <div className="workspace-top"><span>Workspace <ChevronRight size={13} /> New application</span><span className="example-indicator"><span className="status-dot" /> Interactive example</span></div>
+        <div className="workspace-heading"><div><span className="preview-muted">A little clarity for your next move</span><h2>Let's find your alignment.</h2></div><span className="workspace-avatar">AM</span></div>
+        <div className="workspace-inputs"><div><FileText size={19} /><span><small>Your experience</small><strong>Alex_Morgan_Resume.pdf</strong></span><Check size={15} /></div><div><ScanLine size={19} /><span><small>Your next opportunity</small><strong>Full-stack developer</strong></span><span className="workspace-language">EN / DE</span></div></div>
+        <div className="preview-toolbar">
+          <div className="preview-tabs" role="tablist" aria-label="Explore an example">
+            {(Object.keys(examples) as Preview[]).map((key) => <button key={key} id={`preview-tab-${key}`} type="button" role="tab" aria-selected={preview === key} aria-controls="preview-panel" tabIndex={preview === key ? 0 : -1} onClick={() => setPreview(key)} onKeyDown={(event) => {
+              if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
+                event.preventDefault(); const next = event.key === "Home" ? "alignment" : event.key === "End" ? "draft" : preview === "alignment" ? "draft" : "alignment";
+                setPreview(next); document.getElementById(`preview-tab-${next}`)?.focus();
+              }
+            }}>{key === "alignment" ? <ScanLine size={14} /> : <PencilLine size={14} />}{examples[key].label}</button>)}
+          </div><span className="preview-ready"><Check size={13} /> Ready to review</span>
         </div>
-        <span className="preview-example"><span className="status-dot" /> Interactive example</span>
-      </div>
-      <div
-        id="preview-panel"
-        role="tabpanel"
-        aria-labelledby={`preview-tab-${preview}`}
-        className="preview-content"
-        tabIndex={0}
-      >
-          <div className="alignment-example" aria-hidden={preview !== "alignment"}>
-            <div className="preview-role">
-              <div className="preview-file">
-                <FileText size={22} strokeWidth={1.4} />
-              </div>
-              <div>
-                <span className="preview-muted">Your next opportunity</span>
-                <strong>Full-stack developer</strong>
-              </div>
-              <span className="preview-language">EN / DE</span>
-            </div>
-            <div className="preview-skills">
-              <div>
-                <span className="preview-muted">Experience that connects</span>
-                <div className="skill-list">
-                  {["React", "Python", "REST APIs"].map((skill) => (
-                    <span key={skill}>
-                      <Check size={13} />
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-              </div>
-              <div className="preview-gap">
-                <span className="preview-muted">Room to grow</span>
-                <span>
-                  Kubernetes <ChevronRight size={14} />
-                </span>
-              </div>
-            </div>
-            <div className="preview-evidence">
-              <span className="preview-evidence-icon"><Check size={14} /></span>
-              <p>“Built REST APIs with Python” <span>— your experience, connected to the role.</span></p>
-            </div>
-          </div>
-          <div className="draft-example" aria-hidden={preview !== "draft"}>
-            <span className="preview-muted">
-              Cover letter · English · Editable
-            </span>
-            <p>Dear hiring team,</p>
-            <p>
-              My experience building React interfaces and Python APIs connects
-              directly with your full-stack role. I'd welcome the opportunity to
-              bring that experience to your team.
-            </p>
-            <span className="draft-note">
-              Your experience leads. You have the final word.
-            </span>
-          </div>
-      </div>
-      <div className="preview-bottom">
-        <span>
-          <span className="status-dot" />
-          Illustrative example. Your final say.
-        </span>
-        <span>Made for your next move</span>
+        <div id="preview-panel" role="tabpanel" aria-labelledby={`preview-tab-${preview}`} className="preview-content" tabIndex={0}>
+          {preview === "alignment" ? <div className="alignment-example">
+            <div className="workspace-matches"><div className="workspace-result-heading"><strong>Experience that connects</strong><span>Resume evidence</span></div>
+              {[['React', 'Built thoughtful, accessible frontend interfaces.'], ['Python', 'Developed REST APIs with Python and PostgreSQL.'], ['REST APIs', 'Connected reliable backend services to frontend apps.']].map(([skill, evidence]) => <div className="workspace-match" key={skill}><span className="match-check"><Check size={14} /></span><div><strong>{skill}</strong><p>{evidence}</p></div><span className="match-status">Aligned</span></div>)}
+            </div><aside className="workspace-gap"><span className="preview-muted">Room to grow</span><strong>Kubernetes</strong><p>This role asks for container orchestration. It isn't in your resume yet.</p><span>Explore with Skill Coach <ArrowRight size={14} /></span></aside>
+          </div> : <div className="draft-example"><span className="preview-muted">Cover letter / English / Editable in your workspace</span><p>Dear hiring team,</p><p>My experience building React interfaces and Python APIs connects directly with your full-stack role. I'd welcome the opportunity to bring that experience to your team.</p><span className="draft-note">Your experience leads. You have the final word.</span></div>}
+        </div>
+        <div className="preview-bottom"><span><ShieldCheck size={14} /> Grounded in your experience. Always your final say.</span><span>Illustrative example</span></div>
       </div>
     </div>
   );
@@ -222,6 +149,23 @@ export default function LandingPage({
   }, []);
 
   useEffect(() => {
+    const hero = root.current?.querySelector<HTMLElement>(".landing-hero");
+    const content = root.current?.querySelector<HTMLElement>(".landing-hero-content");
+    const stage = root.current?.querySelector<HTMLElement>(".landing-product-stage");
+    if (!hero || !content || !stage) return;
+    // Keep the artwork's light source on the product rim as fonts and layout resize.
+    const positionLight = () => {
+      const impact = stage.getBoundingClientRect().top - hero.getBoundingClientRect().top;
+      hero.style.setProperty("--lp-light-height", `${impact / 0.755}px`);
+    };
+    const resize = new ResizeObserver(positionLight);
+    resize.observe(content);
+    resize.observe(hero);
+    positionLight();
+    return () => resize.disconnect();
+  }, []);
+
+  useEffect(() => {
     if (!menuOpen) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -260,16 +204,7 @@ export default function LandingPage({
       </a>
       <section className="landing-hero" aria-labelledby="landing-title">
         <div className="landing-atmosphere" aria-hidden="true">
-          <img className="landing-atmosphere-image" src="/assets/align-optical-blue.webp" alt="" width="1536" height="1024" fetchPriority="high" />
-          <div className="landing-hero-symbol"><LogoMark /></div>
-          <div className="landing-atmosphere-light" />
-          <div className="landing-atmosphere-wave" />
-
-          <div className="landing-atmosphere-particles">
-            {Array.from({ length: 16 }, (_, index) => (
-              <span key={index} style={{ left: `${7 + ((index * 23) % 87)}%`, top: `${9 + ((index * 17) % 73)}%`, animationDelay: `${index * -0.9}s` }} />
-            ))}
-          </div>
+          <img className="landing-atmosphere-image" src="/assets/align-balanced-light.webp" alt="" width="1536" height="1024" fetchPriority="high" />
         </div>
         <header className="landing-header landing-frame">
           <a className="landing-brand" href="/" aria-label="ALIGN home">
@@ -282,7 +217,6 @@ export default function LandingPage({
             <a href="mailto:kenvara.solivo@gmail.com">Contact</a>
           </nav>
           <div className="landing-account">
-            <ThemeToggle className="landing-theme" />
             {session ? (
               <button type="button" onClick={() => void signOut()}>
                 Log out
@@ -314,13 +248,13 @@ export default function LandingPage({
           className="landing-hero-content landing-frame"
         >
           <h1 id="landing-title">
-            Your next move.
+            Your next chapter.
             <br />
-            <em>Perfectly aligned.</em>
+            Perfectly aligned.
           </h1>
           <p className="landing-hero-copy">
-            Match your resume to the role.
-            <br className="desktop-break" /> Create a stronger application, in your voice.
+            Your experience. A stronger application.
+            <br className="desktop-break" /> Find the fit. Write with confidence. Make your next move.
           </p>
           <div className="landing-hero-actions">
             <button
@@ -328,7 +262,7 @@ export default function LandingPage({
               className="landing-button landing-button-light"
               onClick={session ? enterApp : handleGuest}
             >
-              {session ? "Open ALIGN" : "Find your alignment"}
+              {session ? "Open ALIGN" : "Start your next chapter"}
               <ArrowRight size={18} />
             </button>
             <a className="landing-text-link" href="#how">
@@ -341,9 +275,7 @@ export default function LandingPage({
               : "Try as a guest. No account needed."}
           </p>
           <div className="landing-product-stage">
-            <span className="landing-stage-note landing-stage-note-left" aria-hidden="true"><FileText size={16} /> Your experience</span>
             <ApplicationPreview />
-            <span className="landing-stage-note landing-stage-note-right" aria-hidden="true">Your next chapter <ArrowRight size={16} /></span>
           </div>
         </main>
         <div className="landing-hero-foot landing-frame">
@@ -392,7 +324,6 @@ export default function LandingPage({
               </a>
               <a href="mailto:kenvara.solivo@gmail.com">Contact</a>
             </nav>
-            <ThemeToggle />
             {session ? (
               <button
                 type="button"
@@ -438,7 +369,7 @@ export default function LandingPage({
 
       <section id="features" className="landing-features landing-frame">
         <div className="landing-section-intro">
-          <h2 className="landing-reveal">Find the fit.<br />See the possibility.</h2>
+          <h2 className="landing-reveal">Less guesswork.<br />More possibility.</h2>
           <p className="landing-reveal">Your experience is more than a list of keywords. ALIGN connects what you've done with what a role needs, and shows you the evidence.</p>
         </div>
         <div className="landing-feature-body">
@@ -458,7 +389,7 @@ export default function LandingPage({
           </div>
           <div className="feature-editorial landing-reveal">
             <span className="editorial-symbol" aria-hidden="true"><LogoMark /></span>
-            <h3>See what<br />you bring.</h3>
+            <h3>See what <br />you bring.</h3>
             <p>See the strengths worth highlighting, the gaps worth understanding, and the next step worth taking.</p>
             <p>Every match comes with resume evidence. Every gap is a chance to build, with learning guidance from Skill Coach.</p>
             <a className="landing-text-link" href="#how">A thoughtful way to apply <ArrowRight size={16} /></a>
@@ -502,14 +433,14 @@ export default function LandingPage({
 
       <section className="landing-close">
         <div className="landing-frame landing-reveal">
-          <h2>Good things start<br />with a clear next move.</h2>
+          <h2>Your next chapter<br />starts here.</h2>
           <p>Your experience has a story. Find where it fits.</p>
           <button
             type="button"
             className="landing-button landing-button-light"
             onClick={session ? enterApp : handleGuest}
           >
-            {session ? "Open ALIGN" : "Find your alignment"}
+            {session ? "Open ALIGN" : "Start your next chapter"}
             <ArrowRight size={18} />
           </button>
           {!session && (

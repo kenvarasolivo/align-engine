@@ -237,7 +237,7 @@ export default function OutputPanel({
   const scorePct = result ? Math.max(0, Math.min(100, Math.round(result.match_score ?? 0))) : 0;
 
   return (
-    <section className="flex flex-col min-h-[560px] lg:min-h-0 lg:h-full overflow-hidden rounded-2xl border border-hairline bg-panel shadow-card">
+    <section className="output-panel flex flex-col min-h-[560px] lg:min-h-0 lg:h-full overflow-hidden rounded-2xl border border-hairline bg-panel shadow-card">
       {/* Tab bar */}
       <div className="flex items-center gap-1 px-3 py-2 bg-panel border-b border-hairline" role="tablist">
         {tabs.map(({ value, label }) => (
@@ -366,7 +366,7 @@ export default function OutputPanel({
               )}
             </div>
           ) : (
-            <div className="h-full flex flex-col items-center justify-center px-8 text-center animate-fade-in">
+            <div className="output-empty h-full flex flex-col items-center justify-center px-8 text-center animate-fade-in">
               <span className="flex h-24 w-24 items-center justify-center rounded-3xl bg-cobalt-50 text-cobalt mb-5" aria-hidden="true">
                 <FormatIcon mode={mode} className="h-12 w-12" />
               </span>

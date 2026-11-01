@@ -32,64 +32,17 @@
 .rich-letter-content img.ProseMirror-separator { display: inline !important; border: none !important; margin: 0 !important; width: 0 !important; height: 1.36em !important; vertical-align: baseline; opacity: 0; }
 
 @layer base {
-  /*
-   * ALIGN palette — themeable via CSS variables. Dark navy is the default
-   * (:root); light mode is opt-in by adding `.light` to <html> (the theme
-   * toggle / pre-paint script in index.html manage the class). Every value is
-   * an "R G B" channel triple so Tailwind's rgb(var(--x) / <alpha-value>)
-   * tokens (tailwind.config.js) can layer opacity on top.
-   */
+  /* One appearance: white writing surfaces inside a dark optical shell. */
   :root {
-    --surface: 13 15 24; /* #0D0F18 — app canvas (Mercury-style near-black navy) */
-    --surface-sunken: 9 11 18; /* #090B12 — wells, sunken, skeleton base */
-    --panel: 25 27 39; /* #191B27 — cards, header, elevated panels */
-    --obsidian: 241 243 248; /* #F1F3F8 — headings */
-    --charcoal: 199 203 216; /* #C7CBD8 — body copy */
-    --hairline: 39 42 58; /* #272A3A — hairline borders */
-    --hairline-strong: 54 58 78; /* #363A4E — hover borders, dashed empties */
-
-    --cobalt: 77 130 255; /* #4D82FF — accent / CTA */
-    --cobalt-hover: 102 149 255; /* #6695FF */
-    --cobalt-active: 61 114 240; /* #3D72F0 */
-    --cobalt-50: 22 35 63; /* #16233F — active pill / soft accent bg */
-    --cobalt-100: 28 46 80; /* #1C2E50 */
-    --cobalt-200: 39 64 110; /* #27406E */
-
-    --success: 52 211 153; /* #34D399 */
-    --success-strong: 110 231 183; /* #6EE7B7 — text on soft */
-    --success-soft: 14 38 30; /* #0E261E */
-    --success-border: 31 92 69; /* #1F5C45 */
-
-    --warning: 251 191 36; /* #FBBF24 */
-    --warning-strong: 252 211 77; /* #FCD34D */
-    --warning-soft: 42 32 16; /* #2A2010 */
-    --warning-border: 92 74 31; /* #5C4A1F */
-
-    --danger: 248 113 113; /* #F87171 */
-    --danger-strong: 252 165 165; /* #FCA5A5 */
-    --danger-soft: 42 20 22; /* #2A1416 */
-    --danger-border: 92 42 46; /* #5C2A2E */
-
-    --skeleton-shimmer: rgb(255 255 255 / 0.07);
-    --dot-color: #2c3048; /* ambient dot-grid texture — dim on dark */
-  }
-
-  /*
-   * Light theme — the DEFAULT palette. An "iPhone grey" system: the canvas is a
-   * soft neutral grey so the white panels float above it (iOS grouped-list
-   * look), lifted by the diffuse shadows in tailwind.config.js. Opt-in dark is
-   * the navy palette above.
-   */
-  :root.light {
-    --surface: 234 235 239; /* #EAEBEF — soft grey canvas */
-    --surface-sunken: 223 225 230; /* #DFE1E6 — wells, inset regions */
+    --surface: 245 247 251; /* #EAEBEF — soft grey canvas */
+    --surface-sunken: 237 241 247; /* #DFE1E6 — wells, inset regions */
     --panel: 255 255 255; /* #FFFFFF — white cards float on the grey */
-    --obsidian: 10 10 10; /* #0A0A0A */
-    --charcoal: 38 38 38; /* #262626 */
+    --obsidian: 25 40 62; /* #19283E */
+    --charcoal: 55 71 93; /* #37475D */
     --hairline: 220 222 228; /* #DCDEE4 */
     --hairline-strong: 200 203 211; /* #C8CBD3 */
 
-    --cobalt: 0 82 255; /* #0052FF */
+    --cobalt: 40 101 238; /* #2865EE */
     --cobalt-hover: 0 70 219; /* #0046DB */
     --cobalt-active: 0 60 189; /* #003CBD */
     --cobalt-50: 238 244 255; /* #EEF4FF */
@@ -122,10 +75,6 @@
   }
 
   html {
-    color-scheme: dark;
-  }
-
-  html.light {
     color-scheme: light;
   }
 
@@ -172,9 +121,8 @@
   }
 
   /*
-   * The actual writing surfaces (resume / job description / draft editors)
-   * stay light — white paper with near-black ink — even in dark mode, so the
-   * text you author always reads on a neutral page. Everything else is navy.
+   * The writing surfaces (resume / job description / draft editors)
+   * are light — white paper with near-black ink — so authored text always reads on neutral paper.
    */
   .editor-surface {
     background-color: #ffffff;
@@ -189,7 +137,7 @@
 
   /* Ambient caps label — section headers, chrome metadata */
   .label-caps {
-    @apply text-xs font-semibold uppercase tracking-[0.1em] text-charcoal/75 select-none;
+    @apply text-xs font-medium text-charcoal/75 select-none;
   }
 
   /* Button language: primary (cobalt, one per region), secondary (bordered) */

@@ -401,7 +401,8 @@ export default function InputPanel({
     }`;
 
   return (
-    <section className="flex flex-col min-h-[560px] lg:min-h-0 lg:h-full overflow-y-auto rounded-2xl border border-hairline bg-panel shadow-card">
+    <section className="input-panel flex flex-col min-h-[560px] lg:min-h-0 lg:h-full overflow-hidden rounded-2xl border border-hairline bg-panel shadow-card">
+      <div className="input-scroll">
       {/* Top half — Resume (paste, upload, or drag & drop) */}
       <div
         className="relative flex-1 flex flex-col min-h-[200px]"
@@ -556,7 +557,7 @@ export default function InputPanel({
       </div>
 
       {/* Action bar pinned to the bottom — output choices sit on the path to the CTA */}
-      <div className="shrink-0 px-4 py-4 bg-surface/60 border-t border-hairline">
+      <div className="input-settings shrink-0 px-4 py-4 bg-surface/60 border-t border-hairline">
         <div className="mb-3.5">
           <Segmented
             label={language === "de" ? "KI-Modell" : "AI model"}
@@ -644,6 +645,9 @@ export default function InputPanel({
           <p className="mt-2">{language === "de" ? "Für Analyse und Lernplan werden Ihre Texte und optionalen Angaben je nach Servereinstellung an OpenAI oder Google Gemini gesendet. Die Suche nach Lernressourcen verwendet Google Gemini für Embeddings. Hochgeladene Dateien werden auf unserem Server in Text umgewandelt. Angemeldet werden Analysen im Supabase-Verlauf gespeichert; ungesendete Entwurfsänderungen bleiben bis zur Synchronisierung auf diesem Gerät. Gäste erhalten keinen gespeicherten Verlauf. Exportieren Sie Ihren Entwurf, um ihn zu behalten." : "Analysis and learning plans send your text and optional context to OpenAI or Google Gemini, depending on the server setting. Learning-resource retrieval uses Google Gemini embeddings. Uploaded files are converted to text on our server. Signed-in analyses are saved in Supabase history; unsent draft edits stay on this device until synced. Guests have no saved history. Export your draft to keep it."}</p>
           <p className="mt-2">{language === "de" ? "Jedes KI-Modell hat ein eigenes Limit von 20 Versuchen pro Tag. Analyse und Lernplan teilen dieses Limit; Fehler und Abbruch zählen ebenfalls. Zurücksetzung um 00:00 UTC. Gäste teilen das Limit ihrer Netzwerkadresse; dafür speichern wir nur einen geschützten Hash." : "Each AI model has its own limit of 20 attempts per day, shared by analysis and learning plans. Failures and cancellations also count. Limits reset at 00:00 UTC. Guests share a limit by network address; only a keyed hash is stored for that counter."}</p>
         </details>
+      </div>
+      </div>
+      <div className="input-actions">
         <button
           type="button"
           onClick={onAnalyze}
