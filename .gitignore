@@ -17,6 +17,9 @@ frontend/.env
 
 # Local design artifacts
 .taste-skill/
+.impeccable/
+.agents/skills/impeccable/
+skills-lock.json
 
 # Editor / OS
 .vscode/
