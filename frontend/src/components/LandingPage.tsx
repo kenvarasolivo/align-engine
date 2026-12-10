@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import type { MouseEvent } from "react";
 import {
-  ArrowDown,
   ArrowRight,
   Check,
-  ChevronRight,
   Download,
   FileText,
   Languages,
@@ -11,6 +10,8 @@ import {
   PencilLine,
   ScanLine,
   ShieldCheck,
+  Sparkles,
+  Upload,
   X,
 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
@@ -22,108 +23,193 @@ interface LandingPageProps {
   onOpenAuth: (mode: AuthMode) => void;
 }
 
-const examples = {
-  alignment: {
-    label: "Skill alignment",
+type RoleKey = "fullstack" | "backend" | "data";
+type PlaygroundTab = "alignment" | "draft";
+type DraftTone = "concise" | "balanced" | "formal";
+
+interface RolePreset {
+  label: string;
+  company: string;
+  score: number;
+  summary: string;
+  resumeLines: { id: string; text: string }[];
+  matches: { skill: string; evidenceId: string; note: string }[];
+  gap: { skill: string; tip: string };
+  drafts: Record<"en" | "de", Record<DraftTone, string>>;
+}
+
+const ROLE_PRESETS: Record<RoleKey, RolePreset> = {
+  fullstack: {
+    label: "Full-Stack Engineer",
+    company: "Nordic Cloud · Berlin",
+    score: 92,
+    summary: "Strong React & Python overlap",
+    resumeLines: [
+      { id: "r1", text: "Built accessible React & TypeScript product interfaces used by 40k+ monthly users." },
+      { id: "r2", text: "Designed FastAPI microservices and PostgreSQL schemas with 99.9% uptime." },
+      { id: "r3", text: "Automated CI/CD pipelines and Docker deployments with GitHub Actions." },
+    ],
+    matches: [
+      { skill: "React & TypeScript", evidenceId: "r1", note: "40k+ monthly users in production" },
+      { skill: "Python & PostgreSQL", evidenceId: "r2", note: "FastAPI microservices & schema design" },
+      { skill: "Docker & CI/CD", evidenceId: "r3", note: "Automated GitHub Actions pipelines" },
+    ],
+    gap: {
+      skill: "Kubernetes",
+      tip: "Deploy one small FastAPI service on kind/minikube and note container orchestration basics.",
+    },
+    drafts: {
+      en: {
+        concise: "I build TypeScript interfaces and FastAPI services that ship reliably. My recent work scaling React apps to 40k+ users and automating Docker pipelines maps directly to your Full-Stack Engineer role.",
+        balanced: "Building thoughtful React interfaces and reliable Python backends is where I do my best work. At my last role, I designed FastAPI microservices backed by PostgreSQL and maintained accessible TypeScript UIs for 40k+ users—experience I'd love to bring to Nordic Cloud.",
+        formal: "With proven experience spanning TypeScript frontend architecture and FastAPI backend engineering, I am writing to express my strong interest in the Full-Stack Engineer position. My track record delivering 99.9% uptime services and automated CI/CD workflows aligns closely with your platform goals.",
+      },
+      de: {
+        concise: "Ich entwickle TypeScript-Oberflächen und zuverlässige FastAPI-Services. Meine Erfahrung mit React für über 40.000 Nutzer und Docker-Pipelines passt direkt zu Ihrer Fullstack-Position.",
+        balanced: "Durchdachte React-Oberflächen und stabile Python-Backends zu verbinden, ist meine Stärke. Zuletzt habe ich FastAPI-Microservices mit PostgreSQL entworfen und barrierefreie TypeScript-UIs für über 40.000 Nutzer betreut – genau diese Erfahrung möchte ich bei Nordic Cloud einbringen.",
+        formal: "Mit fundierter Erfahrung in der TypeScript-Frontend-Architektur sowie im Aufbau skalierbarer FastAPI- und PostgreSQL-Systeme bewerbe ich mich für die Position als Fullstack-Entwickler:in. Meine nachweisliche Praxis in Docker- und CI/CD-Workflows entspricht präzise Ihrem Anforderungsprofil.",
+      },
+    },
   },
-  draft: {
-    label: "Application draft",
+  backend: {
+    label: "Backend Architect",
+    company: "Fintrack Systems · Munich",
+    score: 86,
+    summary: "Deep API & database alignment",
+    resumeLines: [
+      { id: "b1", text: "Architected high-throughput Python REST APIs processing 12M requests/day." },
+      { id: "b2", text: "Optimized PostgreSQL indexing and query plans, cutting p95 latency by 48%." },
+      { id: "b3", text: "Containerized multi-service stacks with Docker and zero-downtime rollouts." },
+    ],
+    matches: [
+      { skill: "High-Throughput APIs", evidenceId: "b1", note: "12M requests/day in Python" },
+      { skill: "PostgreSQL Tuning", evidenceId: "b2", note: "Reduced p95 latency by 48%" },
+      { skill: "Zero-Downtime Ops", evidenceId: "b3", note: "Containerized multi-service rollouts" },
+    ],
+    gap: {
+      skill: "Terraform",
+      tip: "Model a single staging VPC + RDS instance in HCL to demonstrate infrastructure-as-code fluency.",
+    },
+    drafts: {
+      en: {
+        concise: "I specialize in fast, resilient Python backends. Cutting PostgreSQL p95 latency by 48% while serving 12M daily requests aligns directly with Fintrack's Backend Architect role.",
+        balanced: "Designing resilient APIs under real load is the core of my engineering work. I've architected Python services handling 12M daily requests and tuned PostgreSQL query plans to cut latency nearly in half—foundations I'm eager to apply at Fintrack Systems.",
+        formal: "I am pleased to apply for the Backend Architect role at Fintrack Systems. My background architecting 12M-request Python APIs, optimizing PostgreSQL performance by 48%, and leading zero-downtime container rollouts directly supports your infrastructure roadmap.",
+      },
+      de: {
+        concise: "Mein Fokus liegt auf schnellen, stabilen Python-Backends. Eine 48 % geringere PostgreSQL-Latenz bei 12 Mio. täglichen Requests passt ideal zur Rolle als Backend Architect.",
+        balanced: "Hochverfügbare APIs unter echter Last zu entwerfen, ist der Kern meiner Arbeit. Ich habe Python-Services für 12 Mio. tägliche Anfragen entwickelt und PostgreSQL-Abfragen um 48 % beschleunigt – diese Erfahrung möchte ich bei Fintrack Systems einbringen.",
+        formal: "Hiermit bewerbe ich mich auf die Position als Backend Architect bei Fintrack Systems. Meine Erfahrung in der Architektur von Python-APIs mit 12 Mio. täglichen Requests sowie der gezielten PostgreSQL-Optimierung unterstützt Ihre Plattformziele unmittelbar.",
+      },
+    },
+  },
+  data: {
+    label: "Applied AI Engineer",
+    company: "Helios Labs · Remote",
+    score: 79,
+    summary: "Solid Python foundation · 2 growth areas",
+    resumeLines: [
+      { id: "d1", text: "Built structured LLM evaluation pipelines in Python with deterministic JSON schemas." },
+      { id: "d2", text: "Integrated Gemini and OpenAI APIs with per-user rate limiting and fallback routing." },
+      { id: "d3", text: "Shipped full-stack React tooling for real-time prompt inspection and document export." },
+    ],
+    matches: [
+      { skill: "LLM Evaluation", evidenceId: "d1", note: "Deterministic schema pipelines" },
+      { skill: "Multi-Provider APIs", evidenceId: "d2", note: "Gemini & OpenAI routing + quotas" },
+      { skill: "AI Product UI", evidenceId: "d3", note: "Interactive React inspection tooling" },
+    ],
+    gap: {
+      skill: "PyTorch Fine-Tuning",
+      tip: "Highlight evaluation & prompt engineering depth, and run a small LoRA fine-tune benchmark as a portfolio piece.",
+    },
+    drafts: {
+      en: {
+        concise: "I ship dependable AI products—from multi-provider Gemini/OpenAI routing to structured evaluation pipelines and clean React interfaces for Helios Labs.",
+        balanced: "Turning LLM capabilities into reliable user-facing workflows is where I focus. I've built deterministic Python evaluation pipelines, multi-provider API routing, and interactive React tooling—experience that translates directly to Helios Labs.",
+        formal: "I am writing to apply for the Applied AI Engineer position at Helios Labs. My experience engineering deterministic LLM evaluation workflows, multi-provider inference routing, and production React interfaces aligns closely with your applied research team.",
+      },
+      de: {
+        concise: "Ich entwickle verlässliche KI-Produkte – von Multi-Provider-Routing über strukturierte Evaluierungs-Pipelines bis zu klaren React-Oberflächen für Helios Labs.",
+        balanced: "Sprachmodelle in robuste Nutzer-Workflows zu übersetzen, ist mein Schwerpunkt. Mit deterministischen Python-Evaluierungen, Gemini-/OpenAI-Routing und interaktiven React-Tools bringe ich genau die Praxis mit, die Helios Labs sucht.",
+        formal: "Mit großem Interesse bewerbe ich mich als Applied AI Engineer bei Helios Labs. Meine Erfahrung im Aufbau deterministischer LLM-Evaluierungspipelines sowie produktiver Multi-Provider-Architekturen passt hervorragend zu Ihrem Team.",
+      },
+    },
   },
 };
-type Preview = keyof typeof examples;
 
-function ApplicationPreview() {
-  const [preview, setPreview] = useState<Preview>("alignment");
-  return (
-    <div className="landing-preview" data-ui>
-      <aside className="workspace-sidebar">
-        <span className="workspace-brand"><LogoMark /> ALIGN</span>
-        <span className="workspace-label">Your workspace</span>
-        <span className="workspace-nav active"><ScanLine size={16} /> Alignment</span>
-        <span className="workspace-nav"><FileText size={16} /> My resumes</span>
-        <span className="workspace-nav"><PencilLine size={16} /> Applications</span>
-        <div className="workspace-tip"><ShieldCheck size={19} /><strong>Your experience comes first.</strong><p>Every connection starts with what you've actually done.</p></div>
-        <span className="workspace-profile"><span>AM</span><span>Alex Morgan<small>Personal workspace</small></span></span>
-      </aside>
-      <div className="workspace-main">
-        <div className="workspace-top"><span>Workspace <ChevronRight size={13} /> New application</span><span className="example-indicator"><span className="status-dot" /> Interactive example</span></div>
-        <div className="workspace-heading"><div><span className="preview-muted">A little clarity for your next move</span><h2>Let's find your alignment.</h2></div><span className="workspace-avatar">AM</span></div>
-        <div className="workspace-inputs"><div><FileText size={19} /><span><small>Your experience</small><strong>Alex_Morgan_Resume.pdf</strong></span><Check size={15} /></div><div><ScanLine size={19} /><span><small>Your next opportunity</small><strong>Full-stack developer</strong></span><span className="workspace-language">EN / DE</span></div></div>
-        <div className="preview-toolbar">
-          <div className="preview-tabs" role="tablist" aria-label="Explore an example">
-            {(Object.keys(examples) as Preview[]).map((key) => <button key={key} id={`preview-tab-${key}`} type="button" role="tab" aria-selected={preview === key} aria-controls="preview-panel" tabIndex={preview === key ? 0 : -1} onClick={() => setPreview(key)} onKeyDown={(event) => {
-              if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
-                event.preventDefault(); const next = event.key === "Home" ? "alignment" : event.key === "End" ? "draft" : preview === "alignment" ? "draft" : "alignment";
-                setPreview(next); document.getElementById(`preview-tab-${next}`)?.focus();
-              }
-            }}>{key === "alignment" ? <ScanLine size={14} /> : <PencilLine size={14} />}{examples[key].label}</button>)}
-          </div><span className="preview-ready"><Check size={13} /> Ready to review</span>
-        </div>
-        <div id="preview-panel" role="tabpanel" aria-labelledby={`preview-tab-${preview}`} className="preview-content" tabIndex={0}>
-          {preview === "alignment" ? <div className="alignment-example">
-            <div className="workspace-matches"><div className="workspace-result-heading"><strong>Experience that connects</strong><span>Resume evidence</span></div>
-              {[['React', 'Built thoughtful, accessible frontend interfaces.'], ['Python', 'Developed REST APIs with Python and PostgreSQL.'], ['REST APIs', 'Connected reliable backend services to frontend apps.']].map(([skill, evidence]) => <div className="workspace-match" key={skill}><span className="match-check"><Check size={14} /></span><div><strong>{skill}</strong><p>{evidence}</p></div><span className="match-status">Aligned</span></div>)}
-            </div><aside className="workspace-gap"><span className="preview-muted">Room to grow</span><strong>Kubernetes</strong><p>This role asks for container orchestration. It isn't in your resume yet.</p><span>Explore with Skill Coach <ArrowRight size={14} /></span></aside>
-          </div> : <div className="draft-example"><span className="preview-muted">Cover letter / English / Editable in your workspace</span><p>Dear hiring team,</p><p>My experience building React interfaces and Python APIs connects directly with your full-stack role. I'd welcome the opportunity to bring that experience to your team.</p><span className="draft-note">Your experience leads. You have the final word.</span></div>}
-        </div>
-        <div className="preview-bottom"><span><ShieldCheck size={14} /> Grounded in your experience. Always your final say.</span><span>Illustrative example</span></div>
-      </div>
-    </div>
-  );
-}
+const COACH_GAPS = [
+  {
+    name: "Kubernetes",
+    time: "~1 weekend",
+    step: "Containerize one existing FastAPI app, deploy it locally with kind, and document health probes + rolling updates.",
+  },
+  {
+    name: "Terraform",
+    time: "~3 hours",
+    step: "Write a minimal HCL module provisioning a staging Postgres DB and environment secrets so you can speak from hands-on setup.",
+  },
+  {
+    name: "GraphQL",
+    time: "~4 hours",
+    step: "Wrap one REST resource in a typed schema with DataLoader batching to understand N+1 mitigation firsthand.",
+  },
+];
 
-function DraftShowcase() {
-  const [language, setLanguage] = useState<"en" | "de">("en");
-  return (
-    <div className="draft-showcase" data-ui>
-      <div className="showcase-toolbar">
-        <span><PencilLine size={16} /> Your application draft</span>
-        <div className="showcase-language" role="group" aria-label="Example letter language">
-          <button type="button" aria-pressed={language === "en"} onClick={() => setLanguage("en")}>EN</button>
-          <button type="button" aria-pressed={language === "de"} onClick={() => setLanguage("de")}>DE</button>
-        </div>
-      </div>
-      <div className="showcase-workbench">
-      <div className="showcase-paper">
-        <span className="paper-meta">{language === "en" ? "An application with intention" : "Eine Bewerbung mit Haltung"}</span>
-        <strong>{language === "en" ? "Full-stack developer" : "Fullstack-Entwickler:in"}</strong>
-        <p>{language === "en" ? "Dear hiring team," : "Liebes Recruiting-Team,"}</p>
-        <p>{language === "en"
-          ? "Building thoughtful interfaces and reliable APIs is where I do my best work. Your full-stack role brings those two sides together."
-          : "Durchdachte Oberflächen und zuverlässige APIs zu entwickeln, ist meine Stärke. Ihre Fullstack-Position verbindet genau diese beiden Bereiche."}</p>
-        <p className="paper-highlight">{language === "en"
-          ? "My experience with React, Python and PostgreSQL gives me a practical foundation to contribute to your team."
-          : "Meine Erfahrung mit React, Python und PostgreSQL bietet mir eine solide Grundlage, um Ihr Team zu unterstützen."}</p>
-        <span className="paper-signature">{language === "en" ? "Best regards," : "Mit freundlichen Grüßen"}<br />Alex Morgan</span>
-      </div>
-      <aside className="showcase-inspector" aria-label="About this example draft">
-        <div className="inspector-intro">
-          <PencilLine size={24} strokeWidth={1.4} />
-          <h3>Built from experience.<br />Finished by you.</h3>
-          <p>The connection is already there. Bring your perspective to the final draft.</p>
-        </div>
-        <div className="inspector-evidence">
-          <span><Check size={15} /> Experience highlighted</span>
-          <p>React, Python and PostgreSQL connect your work to this full-stack role.</p>
-        </div>
-        <div className="inspector-control"><Languages size={18} /><div><strong>Two languages. Your voice.</strong><p>Explore this example in English or German.</p></div></div>
-        <div className="inspector-control"><Download size={18} /><div><strong>Ready to take with you.</strong><p>Export your finished application as PDF or Word in the workspace.</p></div></div>
-      </aside>
-      </div>
-      <div className="showcase-export"><span>Illustrative draft · You make the final edit</span><span><Download size={14} /> PDF / Word</span></div>
-    </div>
-  );
-}
+const WORKFLOW_STEPS = [
+  {
+    num: "01",
+    title: "Upload or paste once",
+    desc: "Drop a PDF, DOCX, or TXT resume—or pull from your Resume Vault—and paste the target role.",
+    badge: "PDF · DOCX · TXT",
+    previewTitle: "Alex_Morgan_CV.pdf",
+    previewMeta: "Extracted cleanly · 482 words ready",
+  },
+  {
+    num: "02",
+    title: "Verify real evidence",
+    desc: "Inspect your alignment score, direct resume quotes for each matched skill, and Skill Coach tips for gaps.",
+    badge: "Evidence-cited",
+    previewTitle: "3 matched skills · 1 growth gap",
+    previewMeta: "Every match links to a real resume bullet",
+  },
+  {
+    num: "03",
+    title: "Edit & export cleanly",
+    desc: "Refine your EN or DE cover letter or email in the rich editor, then download a print-ready A4 PDF or Word file.",
+    badge: "A4 PDF & Word",
+    previewTitle: "Application_NordicCloud.pdf",
+    previewMeta: "DIN-ready spacing · Saved to History",
+  },
+];
 
-export default function LandingPage({
-  navigate,
-  onOpenAuth,
-}: LandingPageProps) {
+export default function LandingPage({ navigate, onOpenAuth }: LandingPageProps) {
   const { session, continueAsGuest, signOut } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+
+  // Interactive Hero Playground state
+  const [roleKey, setRoleKey] = useState<RoleKey>("fullstack");
+  const [tab, setTab] = useState<PlaygroundTab>("alignment");
+  const [activeSkillIdx, setActiveSkillIdx] = useState<number>(0);
+  const [lang, setLang] = useState<"en" | "de">("en");
+  const [tone, setTone] = useState<DraftTone>("balanced");
+
+  // Interactive Bento state
+  const [bentoLang, setBentoLang] = useState<"en" | "de">("en");
+  const [coachIdx, setCoachIdx] = useState<number>(0);
+
+  // Interactive Auto-Advancing Stepper state
+  const [activeStep, setActiveStep] = useState<number>(0);
+  const [stepperPaused, setStepperPaused] = useState<boolean>(false);
+
   const menuButton = useRef<HTMLButtonElement>(null);
   const menuPanel = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
+
+  const role = ROLE_PRESETS[roleKey];
+  const activeEvidenceId = role.matches[activeSkillIdx]?.evidenceId ?? role.matches[0].evidenceId;
+  const circumference = 2 * Math.PI * 26;
+  const dashOffset = circumference * (1 - role.score / 100);
+
   const enterApp = () => navigate("/app");
   const handleGuest = () => {
     continueAsGuest();
@@ -131,6 +217,21 @@ export default function LandingPage({
   };
   const start = () => (session ? enterApp() : onOpenAuth("signup"));
 
+  // Auto-advance the 3-step showcase unless hovered/interacted with
+  useEffect(() => {
+    if (stepperPaused) return;
+    const id = window.setInterval(() => {
+      setActiveStep((prev) => (prev + 1) % WORKFLOW_STEPS.length);
+    }, 4500);
+    return () => window.clearInterval(id);
+  }, [stepperPaused]);
+
+  // Reset highlighted skill when switching role preset
+  useEffect(() => {
+    setActiveSkillIdx(0);
+  }, [roleKey]);
+
+  // Scroll reveal
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) =>
@@ -142,154 +243,88 @@ export default function LandingPage({
         }),
       { threshold: 0.12 },
     );
-    root.current
-      ?.querySelectorAll(".landing-reveal")
-      .forEach((el) => observer.observe(el));
+    root.current?.querySelectorAll(".lp-reveal").forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    const hero = root.current?.querySelector<HTMLElement>(".landing-hero");
-    const content = root.current?.querySelector<HTMLElement>(".landing-hero-content");
-    const stage = root.current?.querySelector<HTMLElement>(".landing-product-stage");
-    if (!hero || !content || !stage) return;
-    // Keep the artwork's light source on the product rim as fonts and layout resize.
-    const positionLight = () => {
-      const impact = stage.getBoundingClientRect().top - hero.getBoundingClientRect().top;
-      hero.style.setProperty("--lp-light-height", `${impact / 0.755}px`);
-    };
-    const resize = new ResizeObserver(positionLight);
-    resize.observe(content);
-    resize.observe(hero);
-    positionLight();
-    return () => resize.disconnect();
-  }, []);
-
+  // Mobile menu keyboard trap
   useEffect(() => {
     if (!menuOpen) return;
-    const previousOverflow = document.body.style.overflow;
+    const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     menuPanel.current?.querySelector<HTMLElement>("a, button")?.focus();
-    const keydown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
         setMenuOpen(false);
         menuButton.current?.focus();
       }
-      if (event.key === "Tab") {
-        const controls =
-          menuPanel.current?.querySelectorAll<HTMLElement>("a, button");
-        if (!controls?.length) return;
-        const first = controls[0],
-          last = controls[controls.length - 1];
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        }
-      }
     };
-    document.addEventListener("keydown", keydown);
+    document.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = previousOverflow;
-      document.removeEventListener("keydown", keydown);
+      document.body.style.overflow = prev;
+      document.removeEventListener("keydown", onKey);
     };
   }, [menuOpen]);
 
+  // Pointer-tracked spotlight hover for bento cards
+  const handleCardMove = (e: MouseEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
+  };
+
   return (
-    <div className="align-landing" ref={root}>
-      <a className="landing-skip" href="#landing-content">
-        Skip to content
-      </a>
-      <section className="landing-hero" aria-labelledby="landing-title">
-        <div className="landing-atmosphere" aria-hidden="true">
-          <img className="landing-atmosphere-image" src="/assets/align-balanced-light.webp" alt="" width="1536" height="1024" fetchPriority="high" />
-        </div>
-        <header className="landing-header landing-frame">
-          <a className="landing-brand" href="/" aria-label="ALIGN home">
-            <LogoMark />
+    <div className="lp-root" ref={root}>
+      <a className="lp-skip" href="#lp-main">Skip to content</a>
+
+      {/* Floating Pill Navigation */}
+      <div className="lp-nav-wrap">
+        <header className="lp-nav-pill">
+          <a className="lp-brand" href="/" aria-label="ALIGN home">
+            <LogoMark className="lp-brand-mark" />
             <span>ALIGN</span>
           </a>
-          <nav className="landing-nav" aria-label="Main navigation">
-            <a href="#features">Features</a>
-            <a href="#how">How it works</a>
-            <a href="mailto:kenvara.solivo@gmail.com">Contact</a>
+
+          <nav className="lp-nav-links" aria-label="Main navigation">
+            <a href="#playground">Playground</a>
+            <a href="#capabilities">Capabilities</a>
+            <a href="#workflow">How it works</a>
           </nav>
-          <div className="landing-account">
+
+          <div className="lp-nav-actions">
             {session ? (
-              <button type="button" onClick={() => void signOut()}>
+              <button type="button" className="lp-nav-ghost" onClick={() => void signOut()}>
                 Log out
               </button>
             ) : (
-              <button type="button" onClick={() => onOpenAuth("signin")}>
+              <button type="button" className="lp-nav-ghost" onClick={() => onOpenAuth("signin")}>
                 Log in
               </button>
             )}
-            <button className="landing-nav-cta" type="button" onClick={start}>
+            <button type="button" className="lp-btn-dark lp-btn-sm" onClick={start}>
               {session ? "Open workspace" : "Get started"}
-              <ArrowRight size={15} />
+              <ArrowRight size={14} />
             </button>
           </div>
+
           <button
             ref={menuButton}
-            className="landing-menu-button"
             type="button"
-            aria-label="Open menu"
+            className="lp-menu-toggle"
+            aria-label="Open navigation menu"
             aria-expanded={menuOpen}
-            aria-controls="landing-menu"
+            aria-controls="lp-mobile-menu"
             onClick={() => setMenuOpen(true)}
           >
-            <Menu size={23} />
+            <Menu size={20} />
           </button>
         </header>
-        <main
-          id="landing-content"
-          className="landing-hero-content landing-frame"
-        >
-          <h1 id="landing-title">
-            Your next chapter.
-            <br />
-            Perfectly aligned.
-          </h1>
-          <p className="landing-hero-copy">
-            Your experience. A stronger application.
-            <br className="desktop-break" /> Find the fit. Write with confidence. Make your next move.
-          </p>
-          <div className="landing-hero-actions">
-            <button
-              type="button"
-              className="landing-button landing-button-light"
-              onClick={session ? enterApp : handleGuest}
-            >
-              {session ? "Open ALIGN" : "Start your next chapter"}
-              <ArrowRight size={18} />
-            </button>
-            <a className="landing-text-link" href="#how">
-              See how it works <ArrowDown size={15} />
-            </a>
-          </div>
-          <p className="landing-assurance">
-            {session
-              ? "Your next opportunity starts here."
-              : "Try as a guest. No account needed."}
-          </p>
-          <div className="landing-product-stage">
-            <ApplicationPreview />
-          </div>
-        </main>
-        <div className="landing-hero-foot landing-frame">
-          <span><ShieldCheck size={15} /> You always have the final say</span>
-          <a href="#features">
-            Discover ALIGN <ArrowDown size={14} />
-          </a>
-          <span><Languages size={15} /> English &amp; German</span>
-        </div>
-      </section>
+      </div>
 
+      {/* Mobile Drawer */}
       {menuOpen && (
         <div
-          className="landing-menu-overlay"
+          className="lp-mobile-overlay"
           onClick={() => {
             setMenuOpen(false);
             menuButton.current?.focus();
@@ -297,205 +332,498 @@ export default function LandingPage({
         >
           <div
             ref={menuPanel}
-            id="landing-menu"
-            className="landing-menu-panel"
+            id="lp-mobile-menu"
+            className="lp-mobile-sheet"
             role="dialog"
             aria-modal="true"
             aria-label="Navigation"
-            onClick={(event) => event.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
           >
-            <button
-              type="button"
-              className="landing-menu-close"
-              aria-label="Close menu"
-              onClick={() => {
-                setMenuOpen(false);
-                menuButton.current?.focus();
-              }}
-            >
-              <X />
-            </button>
-            <nav aria-label="Mobile navigation">
-              <a href="#features" onClick={() => setMenuOpen(false)}>
-                Features
-              </a>
-              <a href="#how" onClick={() => setMenuOpen(false)}>
-                How it works
-              </a>
-              <a href="mailto:kenvara.solivo@gmail.com">Contact</a>
+            <div className="lp-mobile-head">
+              <span className="lp-brand">
+                <LogoMark className="lp-brand-mark" />
+                <span>ALIGN</span>
+              </span>
+              <button
+                type="button"
+                className="lp-mobile-close"
+                aria-label="Close menu"
+                onClick={() => {
+                  setMenuOpen(false);
+                  menuButton.current?.focus();
+                }}
+              >
+                <X size={20} />
+              </button>
+            </div>
+            <nav className="lp-mobile-links" aria-label="Mobile navigation">
+              <a href="#playground" onClick={() => setMenuOpen(false)}>Playground</a>
+              <a href="#capabilities" onClick={() => setMenuOpen(false)}>Capabilities</a>
+              <a href="#workflow" onClick={() => setMenuOpen(false)}>How it works</a>
             </nav>
-            {session ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  void signOut();
-                }}
-              >
-                Log out
+            <div className="lp-mobile-actions">
+              {session ? (
+                <button type="button" className="lp-btn-light" onClick={() => { setMenuOpen(false); void signOut(); }}>
+                  Log out
+                </button>
+              ) : (
+                <button type="button" className="lp-btn-light" onClick={() => { setMenuOpen(false); onOpenAuth("signin"); }}>
+                  Log in
+                </button>
+              )}
+              <button type="button" className="lp-btn-dark" onClick={() => { setMenuOpen(false); start(); }}>
+                {session ? "Open workspace" : "Create free account"}
+                <ArrowRight size={15} />
               </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  onOpenAuth("signin");
-                }}
-              >
-                Log in
-              </button>
-            )}
-            <button
-              type="button"
-              className="landing-button landing-button-light"
-              onClick={() => {
-                setMenuOpen(false);
-                start();
-              }}
-            >
-              {session ? "Open ALIGN" : "Create an account"}
-              <ArrowRight size={18} />
-            </button>
+            </div>
           </div>
         </div>
       )}
 
-      <div className="landing-capabilities landing-frame" aria-label="Inside ALIGN">
-        <p>Built around your experience.</p>
-        <span><ScanLine size={19} /> Evidence, not guesswork</span>
-        <span><Languages size={19} /> English &amp; German</span>
-        <span><ShieldCheck size={19} /> Always in your hands</span>
-      </div>
+      <main id="lp-main">
+        {/* 1. Hero + Live Interactive Playground */}
+        <section className="lp-hero" aria-labelledby="lp-hero-title">
+          <div className="lp-hero-glow" aria-hidden="true" />
+          <div className="lp-container lp-hero-inner">
+            <h1 id="lp-hero-title" className="lp-h1 lp-enter-1">
+              Turn your real experience
+              <br />
+              into{" "}
+              <span className="lp-h1-accent">
+                aligned applications
+                <svg className="lp-accent-underline" viewBox="0 0 280 12" fill="none" aria-hidden="true">
+                  <path d="M3 9C74 2.5 198 1.5 277 8.5" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" />
+                </svg>
+              </span>
+            </h1>
 
-      <section id="features" className="landing-features landing-frame">
-        <div className="landing-section-intro">
-          <h2 className="landing-reveal">Less guesswork.<br />More possibility.</h2>
-          <p className="landing-reveal">Your experience is more than a list of keywords. ALIGN connects what you've done with what a role needs, and shows you the evidence.</p>
-        </div>
-        <div className="landing-feature-body">
-          <div className="landing-evidence landing-reveal" data-ui>
-            <div className="evidence-heading"><span><ScanLine size={17} /> Skill alignment</span><span>Illustrative example</span></div>
-            <div className="evidence-resume">
-              <div className="evidence-document-heading"><FileText size={18} /><span>From your resume</span><span>Experience</span></div>
-              <p>&ldquo;Built and maintained <mark>REST APIs with Python</mark> and PostgreSQL, working closely with frontend developers.&rdquo;</p>
+            <p className="lp-hero-sub lp-enter-2">
+              Match your resume against any job description with direct evidence citations, actionable Skill Coach guidance, and editable English &amp; German drafts.
+            </p>
+
+            <div className="lp-hero-ctas lp-enter-3">
+              <button
+                type="button"
+                className="lp-btn-dark lp-btn-lg"
+                onClick={session ? enterApp : handleGuest}
+              >
+                {session ? "Open ALIGN workspace" : "Try workspace free"}
+                <Sparkles size={15} />
+              </button>
+              <a className="lp-btn-light lp-btn-lg" href="#workflow">
+                How it works
+                <ArrowRight size={15} />
+              </a>
             </div>
-            <div className="evidence-connector"><span /><ArrowDown size={20} /><span /></div>
-            <div className="evidence-match">
-              <div><Check size={18} /><strong>Backend engineering</strong><span>Connected</span></div>
-              <p>Your API development experience supports this role's need for backend engineering.</p>
-              <span>Grounded in the experience you actually have.</span>
+            <p className="lp-hero-note lp-enter-3">
+              {session
+                ? "Signed in — your vault, saved jobs, and history are synced."
+                : "Instant guest access · No account required"}
+            </p>
+
+            {/* Interactive Product Playground */}
+            <div id="playground" className="lp-playground lp-enter-4" data-ui>
+              <div className="lp-pg-toolbar">
+                <div className="lp-pg-roles" role="group" aria-label="Sample target role">
+                  {(Object.keys(ROLE_PRESETS) as RoleKey[]).map((key) => (
+                    <button
+                      key={key}
+                      type="button"
+                      className="lp-pg-role-btn"
+                      aria-pressed={roleKey === key}
+                      onClick={() => setRoleKey(key)}
+                    >
+                      {ROLE_PRESETS[key].label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="lp-pg-tabs" role="tablist" aria-label="Playground view">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === "alignment"}
+                    onClick={() => setTab("alignment")}
+                  >
+                    <ScanLine size={14} />
+                    Evidence Map
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === "draft"}
+                    onClick={() => setTab("draft")}
+                  >
+                    <PencilLine size={14} />
+                    Draft Studio
+                  </button>
+                </div>
+              </div>
+
+              {tab === "alignment" ? (
+                <div className="lp-pg-grid" key={`align-${roleKey}`}>
+                  {/* Left: Resume Evidence Inspector */}
+                  <div className="lp-pg-pane lp-pg-resume">
+                    <div className="lp-pg-pane-head">
+                      <span className="lp-pane-title">
+                        <FileText size={14} /> Resume evidence
+                      </span>
+                      <span className="lp-pane-hint">Click a skill to trace its proof</span>
+                    </div>
+                    <div className="lp-resume-lines">
+                      {role.resumeLines.map((line) => {
+                        const isHighlighted = line.id === activeEvidenceId;
+                        return (
+                          <div
+                            key={line.id}
+                            className={`lp-resume-line ${isHighlighted ? "is-highlighted" : ""}`}
+                          >
+                            <span className="lp-line-dot" aria-hidden="true" />
+                            <p>{line.text}</p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <div className="lp-pg-gap-strip">
+                      <span className="lp-gap-pill">Skill Coach · Gap</span>
+                      <strong>{role.gap.skill}</strong>
+                      <p>{role.gap.tip}</p>
+                    </div>
+                  </div>
+
+                  {/* Right: Animated Score & Interactive Skill Matches */}
+                  <div className="lp-pg-pane lp-pg-results">
+                    <div className="lp-pg-score-row">
+                      <div className="lp-score-ring" aria-hidden="true">
+                        <svg viewBox="0 0 64 64">
+                          <circle cx="32" cy="32" r="26" fill="none" stroke="#E2E8F0" strokeWidth="5.5" />
+                          <circle
+                            className="lp-score-arc"
+                            cx="32"
+                            cy="32"
+                            r="26"
+                            fill="none"
+                            stroke="#2563EB"
+                            strokeWidth="5.5"
+                            strokeLinecap="round"
+                            strokeDasharray={circumference}
+                            strokeDashoffset={dashOffset}
+                            transform="rotate(-90 32 32)"
+                          />
+                        </svg>
+                        <span>{role.score}%</span>
+                      </div>
+                      <div>
+                        <span className="lp-role-company">{role.company}</span>
+                        <strong>{role.summary}</strong>
+                      </div>
+                    </div>
+
+                    <div className="lp-skill-list" role="listbox" aria-label="Matched skills">
+                      {role.matches.map((match, idx) => {
+                        const selected = idx === activeSkillIdx;
+                        return (
+                          <button
+                            key={match.skill}
+                            type="button"
+                            role="option"
+                            aria-selected={selected}
+                            className={`lp-skill-btn ${selected ? "is-selected" : ""}`}
+                            onClick={() => setActiveSkillIdx(idx)}
+                            onMouseEnter={() => setActiveSkillIdx(idx)}
+                          >
+                            <span className="lp-skill-check">
+                              <Check size={12} strokeWidth={3} />
+                            </span>
+                            <div className="lp-skill-copy">
+                              <strong>{match.skill}</strong>
+                              <span>{match.note}</span>
+                            </div>
+                            <span className="lp-skill-trace">Proof →</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="lp-pg-draft" key={`draft-${roleKey}-${lang}-${tone}`}>
+                  <div className="lp-draft-controls">
+                    <div className="lp-segmented" role="group" aria-label="Draft language">
+                      <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>
+                        English
+                      </button>
+                      <button type="button" aria-pressed={lang === "de"} onClick={() => setLang("de")}>
+                        Deutsch
+                      </button>
+                    </div>
+                    <div className="lp-segmented" role="group" aria-label="Writing style">
+                      {(["concise", "balanced", "formal"] as DraftTone[]).map((t) => (
+                        <button
+                          key={t}
+                          type="button"
+                          aria-pressed={tone === t}
+                          onClick={() => setTone(t)}
+                        >
+                          {t.charAt(0).toUpperCase() + t.slice(1)}
+                        </button>
+                      ))}
+                    </div>
+                    <span className="lp-export-tag">
+                      <Download size={13} /> A4 PDF &amp; DOCX
+                    </span>
+                  </div>
+
+                  <div className="lp-draft-paper">
+                    <div className="lp-draft-paper-head">
+                      <strong>
+                        {lang === "en"
+                          ? `Application — ${role.label}`
+                          : `Bewerbung — ${role.label}`}
+                      </strong>
+                      <span>{role.company}</span>
+                    </div>
+                    <p className="lp-draft-greeting">
+                      {lang === "en" ? "Dear hiring team," : "Liebes Recruiting-Team,"}
+                    </p>
+                    <p className="lp-draft-body">{role.drafts[lang][tone]}</p>
+                    <p className="lp-draft-sign">
+                      {lang === "en" ? "Best regards, Alex Morgan" : "Mit freundlichen Grüßen, Alex Morgan"}
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
-            <div className="evidence-gap"><span>Room to grow</span><strong>Kubernetes</strong><span>Explore with Skill Coach <ChevronRight size={14} /></span></div>
           </div>
-          <div className="feature-editorial landing-reveal">
-            <span className="editorial-symbol" aria-hidden="true"><LogoMark /></span>
-            <h3>See what <br />you bring.</h3>
-            <p>See the strengths worth highlighting, the gaps worth understanding, and the next step worth taking.</p>
-            <p>Every match comes with resume evidence. Every gap is a chance to build, with learning guidance from Skill Coach.</p>
-            <a className="landing-text-link" href="#how">A thoughtful way to apply <ArrowRight size={16} /></a>
+        </section>
+
+        {/* 2. Compact Interactive Spotlight Bento (4 Original Cards) */}
+        <section id="capabilities" className="lp-section lp-container">
+          <div className="lp-section-head lp-reveal">
+            <h2 className="lp-h2">
+              Designed for clarity, <span className="lp-text-blue">built for speed</span>
+            </h2>
+            <p className="lp-section-sub">
+              Every tool you need to evaluate a role and ship a grounded application—without wrestling generic prompts.
+            </p>
           </div>
-        </div>
-      </section>
 
-      <section className="landing-writing landing-frame" aria-labelledby="writing-title">
-        <div className="writing-copy landing-section-intro">
-          <h2 id="writing-title" className="landing-reveal">Your story.<br />Your voice.</h2>
-          <p className="landing-reveal">A strong application should sound like you. Start with a cover letter or outreach email that connects your experience to the opportunity.</p>
-        </div>
-        <div className="writing-visual landing-reveal"><DraftShowcase /></div>
-      </section>
+          <div className="lp-bento-4">
+            {/* Card 1 (Wide): Bilingual Live Switcher */}
+            <article className="lp-spot-card lp-span-7 lp-reveal" onMouseMove={handleCardMove}>
+              <div className="lp-spot-head">
+                <div>
+                  <h3>Native English &amp; German</h3>
+                  <p>Flip the workspace and output language anytime with clean A4 formatting.</p>
+                </div>
+                <div className="lp-segmented lp-segmented-sm" role="group" aria-label="Toggle example language">
+                  <button type="button" aria-pressed={bentoLang === "en"} onClick={() => setBentoLang("en")}>EN</button>
+                  <button type="button" aria-pressed={bentoLang === "de"} onClick={() => setBentoLang("de")}>DE</button>
+                </div>
+              </div>
+              <div className="lp-bento-demo lp-bento-lang-box" key={bentoLang}>
+                <div className="lp-lang-meta">
+                  <Languages size={14} />
+                  <span>{bentoLang === "en" ? "Cover Letter · English" : "Anschreiben · Deutsch (DIN)"}</span>
+                </div>
+                <p>
+                  {bentoLang === "en"
+                    ? "“My experience designing FastAPI services and accessible React interfaces aligns directly with your platform engineering team.”"
+                    : "„Meine Erfahrung im Aufbau von FastAPI-Services und barrierefreien React-Oberflächen passt unmittelbar zu Ihrem Plattform-Team.“"}
+                </p>
+              </div>
+            </article>
 
-      <section className="landing-collection landing-frame" aria-labelledby="collection-title">
-        <div className="collection-copy landing-reveal">
-          <h2 id="collection-title">Keep the bigger picture.</h2>
-          <p>With an account, your resumes, saved roles and previous applications stay together. Return with context, rather than starting from scratch.</p>
-          <button type="button" className="landing-text-link" onClick={start}>{session ? "Open your workspace" : "Create your workspace"}<ArrowRight size={16} /></button>
-        </div>
-        <div className="collection-preview landing-reveal" data-ui>
-          <div className="collection-heading"><span><LogoMark /> Your application space</span><span>Example collection</span></div>
-          <div className="collection-row"><span className="collection-file"><FileText size={18} /></span><span><strong>Full-stack developer</strong><small>Cover letter · English</small></span><span className="collection-status">Draft</span></div>
-          <div className="collection-row"><span className="collection-file"><FileText size={18} /></span><span><strong>Backend engineer</strong><small>Cover letter · German</small></span><span className="collection-status">Saved role</span></div>
-          <div className="collection-foot"><ShieldCheck size={14} /> Your history. Ready when you are.</div>
-        </div>
-      </section>
+            {/* Card 2 (Narrow): Interactive Skill Coach */}
+            <article className="lp-spot-card lp-span-5 lp-reveal" onMouseMove={handleCardMove}>
+              <h3>Interactive Skill Coach</h3>
+              <p>Click a missing requirement to preview a focused action step.</p>
+              <div className="lp-coach-pills">
+                {COACH_GAPS.map((g, i) => (
+                  <button
+                    key={g.name}
+                    type="button"
+                    aria-pressed={coachIdx === i}
+                    onClick={() => setCoachIdx(i)}
+                  >
+                    {g.name}
+                  </button>
+                ))}
+              </div>
+              <div className="lp-coach-output" key={COACH_GAPS[coachIdx].name}>
+                <span className="lp-coach-time">{COACH_GAPS[coachIdx].time}</span>
+                <p>{COACH_GAPS[coachIdx].step}</p>
+              </div>
+            </article>
 
-      <section id="how" className="landing-how landing-frame">
-        <div className="landing-section-intro">
-          <h2 className="landing-reveal">A little input.<br />A clearer direction.</h2>
-          <p className="landing-reveal">From the opportunity that caught your eye to an application you're ready to make your own.</p>
-        </div>
-        <div className="landing-steps">
-          <article className="landing-reveal"><FileText size={25} strokeWidth={1.2} /><h3>Bring your experience</h3><p>Paste your resume and the job description. Or pick up where you left off with a saved resume and role.</p><span className="landing-step-detail">Your resume + the opportunity</span></article>
-          <article className="landing-reveal"><ScanLine size={25} strokeWidth={1.2} /><h3>Understand the connection</h3><p>Explore matching skills, the evidence behind them, and gaps you can work on with Skill Coach.</p><span className="landing-step-detail">Your strengths + a way forward</span></article>
-          <article className="landing-reveal"><PencilLine size={25} strokeWidth={1.2} /><h3>Make the words yours</h3><p>Review and edit your application in English or German, then export it when it feels right.</p><span className="landing-step-detail">Your application + your final say</span></article>
-        </div>
-      </section>
+            {/* Card 3 (Narrow): Multi-Model & Export */}
+            <article className="lp-spot-card lp-span-5 lp-reveal" onMouseMove={handleCardMove}>
+              <h3>Multi-Model &amp; Print-Ready</h3>
+              <p>Switch between Google Gemini and OpenAI, edit in TipTap, and export cleanly.</p>
+              <div className="lp-chip-cloud">
+                <span className="is-blue">Google Gemini</span>
+                <span className="is-blue">GPT-6 Luna</span>
+                <span>Rich WYSIWYG</span>
+                <span>A4 PDF</span>
+                <span>Word .docx</span>
+                <span>Resume Vault</span>
+              </div>
+            </article>
 
-      <section className="landing-close">
-        <div className="landing-frame landing-reveal">
-          <h2>Your next chapter<br />starts here.</h2>
-          <p>Your experience has a story. Find where it fits.</p>
-          <button
-            type="button"
-            className="landing-button landing-button-light"
-            onClick={session ? enterApp : handleGuest}
+            {/* Card 4 (Wide): Compact Why ALIGN vs Generic Chat */}
+            <article className="lp-spot-card lp-span-7 lp-reveal" onMouseMove={handleCardMove}>
+              <div className="lp-spot-head">
+                <div>
+                  <h3>Purpose-built vs. generic chat</h3>
+                  <p>No prompt copy-pasting, no invented claims, no broken copy-paste formatting.</p>
+                </div>
+                <span className="lp-badge-verified">
+                  <ShieldCheck size={14} /> Grounded in your CV
+                </span>
+              </div>
+              <div className="lp-mini-compare">
+                {[
+                  "Resume-evidence citations on every skill",
+                  "Rich editor with one-click A4 PDF & Word export",
+                  "Saved Resume Vault, Jobs & Application History",
+                ].map((item) => (
+                  <div className="lp-mini-compare-row" key={item}>
+                    <span className="lp-mc-check"><Check size={12} strokeWidth={3} /></span>
+                    <span>{item}</span>
+                  </div>
+                ))}
+              </div>
+            </article>
+          </div>
+        </section>
+
+        {/* 3. Interactive Auto-Advancing 3-Step Horizontal Flow */}
+        <section id="workflow" className="lp-section lp-container">
+          <div className="lp-section-head lp-reveal">
+            <h2 className="lp-h2">
+              Three steps from <span className="lp-text-blue">role to ready</span>
+            </h2>
+          </div>
+
+          <div
+            className="lp-stepper lp-reveal"
+            onMouseEnter={() => setStepperPaused(true)}
+            onMouseLeave={() => setStepperPaused(false)}
           >
-            {session ? "Open ALIGN" : "Start your next chapter"}
-            <ArrowRight size={18} />
-          </button>
-          {!session && (
-            <button
-              className="landing-register-link"
-              type="button"
-              onClick={() => onOpenAuth("signup")}
-            >
-              Create an account to save your progress <ArrowRight size={14} />
-            </button>
-          )}
-        </div>
-      </section>
+            <div className="lp-stepper-tabs" role="tablist" aria-label="Workflow steps">
+              {WORKFLOW_STEPS.map((step, i) => {
+                const isActive = i === activeStep;
+                return (
+                  <button
+                    key={step.num}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    className={`lp-stepper-tab ${isActive ? "is-active" : ""}`}
+                    onClick={() => {
+                      setActiveStep(i);
+                      setStepperPaused(true);
+                    }}
+                  >
+                    <div className="lp-stepper-tab-top">
+                      <span className="lp-stepper-num">{step.num}</span>
+                      <span className="lp-stepper-badge">{step.badge}</span>
+                    </div>
+                    <h3>{step.title}</h3>
+                    <p>{step.desc}</p>
+                    <span className="lp-stepper-progress" aria-hidden="true">
+                      <span className={isActive && !stepperPaused ? "is-running" : isActive ? "is-full" : ""} />
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
 
-      <footer className="landing-footer landing-frame">
-        <div className="landing-footer-top">
-          <a className="landing-brand" href="/" aria-label="ALIGN home">
-            <LogoMark />
-            <span>ALIGN</span>
-          </a>
-          <p>
-            Professional alignment.
-            <br />A little more clarity for what's next.
-          </p>
-          <a href="mailto:kenvara.solivo@gmail.com">
-            Let's connect <ArrowRight size={16} />
-          </a>
-        </div>
-        <div className="landing-footer-bottom">
-          <span>
-            © {new Date().getFullYear()} ALIGN · Private portfolio project
-          </span>
-          <details>
-            <summary>Impressum</summary>
-            <div className="landing-legal">
-              <h2>Impressum</h2>
-              <p>Information according to § 5 TMG / § 18 MStV:</p>
+            <div className="lp-stepper-stage" key={activeStep}>
+              <div className="lp-stage-icon">
+                {activeStep === 0 ? <Upload size={20} /> : activeStep === 1 ? <ScanLine size={20} /> : <Download size={20} />}
+              </div>
+              <div className="lp-stage-copy">
+                <strong>{WORKFLOW_STEPS[activeStep].previewTitle}</strong>
+                <span>{WORKFLOW_STEPS[activeStep].previewMeta}</span>
+              </div>
+              <button
+                type="button"
+                className="lp-btn-dark lp-btn-sm"
+                onClick={session ? enterApp : handleGuest}
+              >
+                Try it now <ArrowRight size={14} />
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* 4. Compact Vibrant Cobalt Closing CTA */}
+        <section className="lp-section lp-section-tight lp-container">
+          <div className="lp-cta-banner lp-reveal">
+            <div className="lp-cta-banner-copy">
+              <h2>Ready to align your next move?</h2>
               <p>
-                Kenvara Solivo Lwie
-                <br />
-                52064 Aachen
-              </p>
-              <p>
-                Contact:{" "}
-                <a href="mailto:kenvara.solivo@gmail.com">
-                  kenvara.solivo@gmail.com
-                </a>
-              </p>
-              <p>
-                This website is a private, non-commercial portfolio created
-                solely to showcase projects to prospective employers and
-                recruiters.
+                Jump in immediately as a guest, or create a free account to save your resumes, jobs, and application history.
               </p>
             </div>
-          </details>
+            <div className="lp-cta-banner-actions">
+              <button
+                type="button"
+                className="lp-btn-white lp-btn-lg"
+                onClick={session ? enterApp : handleGuest}
+              >
+                {session ? "Open ALIGN" : "Start as guest"}
+                <ArrowRight size={15} />
+              </button>
+              {!session && (
+                <button
+                  type="button"
+                  className="lp-btn-ghost-white lp-btn-lg"
+                  onClick={() => onOpenAuth("signup")}
+                >
+                  Create free account
+                </button>
+              )}
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* Clean Compact Footer */}
+      <footer className="lp-footer">
+        <div className="lp-container lp-footer-row">
+          <div className="lp-footer-left">
+            <a className="lp-brand" href="/" aria-label="ALIGN home">
+              <LogoMark className="lp-brand-mark" />
+              <span>ALIGN</span>
+            </a>
+            <span className="lp-footer-sep">·</span>
+            <span className="lp-footer-copy">© {new Date().getFullYear()} Private portfolio project</span>
+          </div>
+
+          <div className="lp-footer-right">
+            <a href="mailto:kenvara.solivo@gmail.com">kenvara.solivo@gmail.com</a>
+            <details className="lp-impressum">
+              <summary>Impressum</summary>
+              <div className="lp-legal-popover">
+                <h2>Impressum</h2>
+                <p>Information according to § 5 TMG / § 18 MStV:</p>
+                <p>
+                  Kenvara Solivo Lwie
+                  <br />
+                  52064 Aachen
+                </p>
+                <p>
+                  Contact:{" "}
+                  <a href="mailto:kenvara.solivo@gmail.com">kenvara.solivo@gmail.com</a>
+                </p>
+                <p>
+                  This website is a private, non-commercial portfolio created solely to showcase projects to prospective employers and recruiters.
+                </p>
+              </div>
+            </details>
+          </div>
         </div>
       </footer>
     </div>

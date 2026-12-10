@@ -32,22 +32,22 @@
 .rich-letter-content img.ProseMirror-separator { display: inline !important; border: none !important; margin: 0 !important; width: 0 !important; height: 1.36em !important; vertical-align: baseline; opacity: 0; }
 
 @layer base {
-  /* One appearance: white writing surfaces inside a dark optical shell. */
+  /* Luminous pearl-gray canvas with elevated white surfaces and electric cobalt accents. */
   :root {
-    --surface: 245 247 251; /* #EAEBEF — soft grey canvas */
-    --surface-sunken: 237 241 247; /* #DFE1E6 — wells, inset regions */
-    --panel: 255 255 255; /* #FFFFFF — white cards float on the grey */
-    --obsidian: 25 40 62; /* #19283E */
-    --charcoal: 55 71 93; /* #37475D */
-    --hairline: 220 222 228; /* #DCDEE4 */
-    --hairline-strong: 200 203 211; /* #C8CBD3 */
+    --surface: 244 246 250; /* #F4F6FA — airy pearl canvas */
+    --surface-sunken: 236 240 247; /* #ECF0F7 — wells, inset regions */
+    --panel: 255 255 255; /* #FFFFFF — elevated tactile cards */
+    --obsidian: 15 23 42; /* #0F172A — crisp headings & dark pill CTAs */
+    --charcoal: 71 85 105; /* #475569 — body copy */
+    --hairline: 226 232 240; /* #E2E8F0 — crisp hairlines */
+    --hairline-strong: 203 213 225; /* #CBD5E1 — hover borders */
 
-    --cobalt: 40 101 238; /* #2865EE */
-    --cobalt-hover: 0 70 219; /* #0046DB */
-    --cobalt-active: 0 60 189; /* #003CBD */
-    --cobalt-50: 238 244 255; /* #EEF4FF */
-    --cobalt-100: 219 230 255; /* #DBE6FF */
-    --cobalt-200: 184 205 255; /* #B8CDFF */
+    --cobalt: 37 99 235; /* #2563EB — primary electric cobalt */
+    --cobalt-hover: 29 78 216; /* #1D4ED8 */
+    --cobalt-active: 30 64 175; /* #1E40AF */
+    --cobalt-50: 239 246 255; /* #EFF6FF */
+    --cobalt-100: 219 234 254; /* #DBEAFE */
+    --cobalt-200: 191 219 254; /* #BFDBFE */
 
     --success: 5 150 105; /* #059669 */
     --success-strong: 4 120 87; /* #047857 */
@@ -115,9 +115,9 @@
     @apply outline-none focus-visible:ring-2 focus-visible:ring-cobalt/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface;
   }
 
-  /* Elevated panel floating on the grey canvas — rounded, iPhone-style corners */
+  /* Elevated panel floating on the pearl-gray canvas */
   .card {
-    @apply rounded-2xl border border-hairline bg-panel shadow-card;
+    @apply rounded-2xl border border-hairline/90 bg-panel shadow-card;
   }
 
   /*
@@ -126,30 +126,30 @@
    */
   .editor-surface {
     background-color: #ffffff;
-    color: #0a0a0a;
+    color: #0f172a;
   }
   .editor-surface::placeholder {
-    color: rgb(10 10 10 / 0.6);
+    color: rgb(100 116 139 / 0.72);
   }
   .editor-surface::selection {
-    background-color: rgb(0 82 255 / 0.16);
+    background-color: rgb(37 99 235 / 0.16);
   }
 
   /* Ambient caps label — section headers, chrome metadata */
   .label-caps {
-    @apply text-xs font-medium text-charcoal/75 select-none;
+    @apply text-xs font-semibold text-charcoal/80 select-none;
   }
 
-  /* Button language: primary (cobalt, one per region), secondary (bordered) */
+  /* Button language: primary (vibrant cobalt pill/rounded-xl), secondary (crisp white elevated) */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-cobalt font-semibold text-white transition-all duration-150 outline-none hover:bg-cobalt-hover active:bg-cobalt-active focus-visible:ring-2 focus-visible:ring-cobalt/40 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-40;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-cobalt font-semibold text-white shadow-cta transition-all duration-150 outline-none hover:bg-cobalt-hover active:bg-cobalt-active focus-visible:ring-2 focus-visible:ring-cobalt/40 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-40;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-xl border border-hairline bg-panel font-medium text-charcoal/75 shadow-xs transition-all duration-150 outline-none hover:border-hairline-strong hover:text-obsidian focus-visible:ring-2 focus-visible:ring-cobalt/40 focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-40;
+    @apply inline-flex items-center justify-center gap-1.5 rounded-full border border-hairline bg-panel font-medium text-charcoal/85 shadow-xs transition-all duration-150 outline-none hover:border-hairline-strong hover:text-obsidian hover:bg-surface/60 focus-visible:ring-2 focus-visible:ring-cobalt/40 focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-40;
   }
 
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-xl border border-danger-border bg-danger-soft font-semibold text-danger-strong transition-colors outline-none hover:bg-danger hover:border-danger hover:text-white focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-40;
+    @apply inline-flex items-center justify-center gap-1.5 rounded-full border border-danger-border bg-danger-soft font-semibold text-danger-strong transition-colors outline-none hover:bg-danger hover:border-danger hover:text-white focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-40;
   }
 
   /* Shimmer skeleton for loading states */

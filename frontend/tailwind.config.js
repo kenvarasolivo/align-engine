@@ -49,6 +49,14 @@ export default {
         },
       },
       fontFamily: {
+        display: [
+          "Manrope",
+          "Inter",
+          "-apple-system",
+          "BlinkMacSystemFont",
+          "Segoe UI",
+          "sans-serif",
+        ],
         sans: [
           "Inter",
           "-apple-system",
@@ -65,14 +73,14 @@ export default {
         "2xs": ["0.6875rem", { lineHeight: "1rem", letterSpacing: "0.01em" }],
       },
       boxShadow: {
-        // Elevation scale: xs (resting chrome) → card (panels) → lift (hover/overlay).
-        // Soft, diffuse ambient shadows so white panels float off the grey canvas (iOS look).
-        xs: "0 1px 2px 0 rgb(17 20 28 / 0.05)",
-        card: "0 1px 3px 0 rgb(17 20 28 / 0.05), 0 8px 24px -6px rgb(17 20 28 / 0.10)",
-        lift: "0 4px 10px -4px rgb(17 20 28 / 0.10), 0 22px 44px -12px rgb(17 20 28 / 0.18)",
-        // Cobalt glow — reserved for the hero CTA
-        cta: "0 1px 2px 0 rgb(0 82 255 / 0.32), 0 4px 14px -2px rgb(0 82 255 / 0.30)",
-        "cta-lg": "0 2px 4px 0 rgb(0 82 255 / 0.28), 0 8px 24px -4px rgb(0 82 255 / 0.40)",
+        // Elevation scale: crisp pearl-on-white tactile shadows
+        xs: "0 1px 2px 0 rgb(15 23 42 / 0.04)",
+        card: "0 1px 2px 0 rgb(15 23 42 / 0.04), 0 10px 30px -8px rgb(15 23 42 / 0.07)",
+        lift: "0 4px 12px -2px rgb(15 23 42 / 0.07), 0 24px 48px -12px rgb(15 23 42 / 0.12)",
+        pill: "0 4px 18px -4px rgb(15 23 42 / 0.08), 0 1px 3px 0 rgb(15 23 42 / 0.04)",
+        // Cobalt glow — reserved for primary action highlights
+        cta: "0 1px 2px 0 rgb(37 99 235 / 0.28), 0 6px 18px -4px rgb(37 99 235 / 0.34)",
+        "cta-lg": "0 2px 6px 0 rgb(37 99 235 / 0.25), 0 12px 28px -6px rgb(37 99 235 / 0.42)",
       },
       keyframes: {
         "fade-in": {
